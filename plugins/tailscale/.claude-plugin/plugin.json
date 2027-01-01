@@ -1,6 +1,6 @@
 {
   "name": "tailscale",
-  "description": "MCP server and CLI for Tailscale: inspect and manage tailnet devices, routes, users, keys, DNS, and ACL policy over stdio or streamable HTTP.",
+  "description": "Tailscale REST API bridge: 83 named MCP tools plus CLI parity.",
   "author": {
     "name": "dinglebear.ai",
     "email": "hello@dinglebear.ai",
@@ -8,7 +8,7 @@
   },
   "homepage": "https://rtailscale.dinglebear.ai",
   "repository": "https://github.com/dinglebear-ai/rtailscale",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "keywords": [
     "tailscale",
     "mcp",
@@ -21,7 +21,7 @@
     "server_url": {
       "type": "string",
       "title": "Server URL",
-      "description": "Base URL the MCP client connects to. Keep the default http://localhost:40040 when running the server locally. Set to a remote URL (e.g. http://myhost:40040 or https://tailscale.example.com) when connecting to a server on another machine. Do NOT include a trailing /mcp path — the plugin appends it.",
+      "description": "Optional base URL for a separately configured HTTP server. The bundled plugin launches local stdio instead.",
       "required": true,
       "default": "http://localhost:40040"
     },
@@ -75,7 +75,7 @@
     "use_docker": {
       "type": "boolean",
       "title": "Deploy with Docker",
-      "description": "Deployment method. True: run via the bundled docker compose stack (containerized, easier to upgrade). False: run the binary directly via a systemd user service. Both produce identical rustscale behavior.",
+      "description": "Deployment preference for an independently configured HTTP server; the plugin does not install or deploy a server.",
       "required": true,
       "default": false
     },
@@ -96,9 +96,11 @@
     "allow_destructive": {
       "type": "boolean",
       "title": "Allow destructive operations",
-      "description": "Enables the delete_device action on the server side. Even with this enabled, the caller must also pass confirm=true. Off by default to prevent accidental device deletion.",
+      "description": "Enable confirmed named writes and legacy device deletion. Named scoped callers also need admin scope. Leave off for read-only use.",
       "required": true,
       "default": false
     }
-  }
+  },
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "mcpServers": "./.mcp.json"
 }

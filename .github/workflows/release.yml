@@ -31,7 +31,7 @@ jobs:
   build:
     name: Build hosted x86_64 release assets
     needs: [meta]
-    uses: dinglebear-ai/workflows/.github/workflows/hosted-rust-platform-release.yml@2aa80cab76e8568627b631b2cc1227d99dd3d73f
+    uses: dinglebear-ai/workflows/.github/workflows/hosted-rust-platform-release.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
       checkout-ref: ${{ github.event.release.tag_name }}
       targets-json: >-
@@ -60,7 +60,7 @@ jobs:
   github-release:
     name: Attach verified release assets
     needs: [build]
-    uses: dinglebear-ai/workflows/.github/workflows/github-release.yml@d1a41a7af9c41189e0f1062234364f5814bda99d
+    uses: dinglebear-ai/workflows/.github/workflows/github-release.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
       release-tag: ${{ github.event.release.tag_name }}
       artifact-pattern: rtailscale-*
@@ -68,7 +68,7 @@ jobs:
   npm:
     name: Publish npm launcher
     needs: [meta, github-release]
-    uses: dinglebear-ai/workflows/.github/workflows/npm-trusted-publish.yml@a5937b60b317abed7e757737d95ad003fac2bfb0
+    uses: dinglebear-ai/workflows/.github/workflows/npm-trusted-publish.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
       checkout-ref: ${{ github.event.release.tag_name }}
       expected-version: ${{ needs.meta.outputs.version }}

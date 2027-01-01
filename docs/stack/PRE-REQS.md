@@ -8,7 +8,7 @@ updated: 2026-07-30
 
 For development:
 
-- Rust 1.86 or newer
+- Rust 1.99.1 or newer
 - Node.js 18 or newer
 - npm
 - `mcp-publisher` for registry validation

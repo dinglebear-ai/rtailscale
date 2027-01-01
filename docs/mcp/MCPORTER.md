@@ -21,19 +21,18 @@ mcporter tools --config config/mcporter.json tailscale-rmcp
 Read-only smoke:
 
 ```bash
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=devices
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=keys
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=acl
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=dns
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=users
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=help
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_tailnet_devices
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_tailnet_keys
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_get_policy_file
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_get_dns_configuration
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_users
 ```
 
 Parameterized read-only actions need a real device ID:
 
 ```bash
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=device id="$TAILSCALE_TEST_DEVICE_ID"
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=device_routes id="$TAILSCALE_TEST_DEVICE_ID"
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_get_device deviceId="$TAILSCALE_TEST_DEVICE_ID"
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_device_routes deviceId="$TAILSCALE_TEST_DEVICE_ID"
 ```
 
 Do not include `authorize_device` or `delete_device` in default read-only smoke.

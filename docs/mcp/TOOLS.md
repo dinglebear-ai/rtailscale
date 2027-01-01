@@ -11,6 +11,15 @@ See [named API tools](../api-coverage.md) for all 83 operations. Use
 require `confirm=true` and the server mutation gate; scoped HTTP callers
 must have `tailscale:admin`.
 
+## Example read
+
+```json
+{
+  "name": "tailscale_get_device",
+  "arguments": {"deviceId": "n1234567890"}
+}
+```
+
 ## Legacy compatibility
 
 The following actions apply only to the old, unlisted `tailscale` dispatcher.
@@ -40,7 +49,7 @@ The following actions apply only to the old, unlisted `tailscale` dispatcher.
 |---|---|---|
 | `delete_device` | `id`, `confirm=true` | Delete a device when server destructive mode is enabled. |
 
-## Example
+## Legacy example
 
 ```json
 {

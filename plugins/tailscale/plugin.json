@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tailscale",
+  "description": "Tailscale REST API bridge and skills for a configured tailnet.",
+  "author": {
+    "name": "dinglebear-ai"
+  },
+  "repository": "https://github.com/dinglebear-ai/rtailscale",
+  "license": "AGPL-3.0-only"
+}

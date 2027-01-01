@@ -1,9 +1,9 @@
 {
-  "name": "rustscale",
-  "description": "MCP server and CLI for Tailscale: inspect and manage tailnet devices, routes, users, keys, DNS, and ACL policy over stdio or streamable HTTP.",
+  "name": "tailscale",
+  "description": "Tailscale REST API bridge: 83 named MCP tools plus CLI parity.",
   "homepage": "https://rtailscale.dinglebear.ai",
   "repository": "https://github.com/dinglebear-ai/rtailscale",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "keywords": [
     "tailscale",
     "mcp",
@@ -16,7 +16,7 @@
   "interface": {
     "displayName": "Tailscale MCP",
     "shortDescription": "Query and manage your Tailscale network",
-    "longDescription": "Bridges Claude to the Tailscale REST API via MCP. Exposes read access to devices, ACL policy, DNS configuration, API keys, and users. Supports authorizing new devices (write) and removing devices (destructive, requires explicit confirmation). Tailnet-scoped; one server instance per Tailscale account.",
+    "longDescription": "Read Tailscale resources with a configured tailnet credential. Confirmed writes require explicit server opt-in and, for scoped HTTP callers, admin scope. No automatic server deployment.",
     "developerName": "Jacob Magar",
     "category": "Infrastructure",
     "capabilities": [
@@ -35,5 +35,6 @@
     "name": "dinglebear.ai",
     "email": "hello@dinglebear.ai",
     "url": "https://dinglebear.ai"
-  }
+  },
+  "mcpServers": "./mcp.json"
 }

@@ -2,7 +2,7 @@
 
 ## What this project is
 
-`tailscale-rmcp` is a Rust binary (`rtailscale`) that bridges Claude to the Tailscale REST API (`https://api.tailscale.com/api/v2`) via the Model Context Protocol. It exposes a single `tailscale` MCP tool with action dispatch, plus a CLI with full parity.
+`tailscale-rmcp` is a Rust binary (`rtailscale`) that bridges Claude to the Tailscale REST API (`https://api.tailscale.com/api/v2`) via the Model Context Protocol. It advertises 83 named, schema-validated MCP tools, plus equivalent `rtailscale api` CLI calls. The old unlisted `tailscale` dispatcher remains for compatibility.
 
 ## Repo facts
 
@@ -12,25 +12,26 @@
 | Default branch | `main` |
 | Crate / package | `tailscale-rmcp` |
 | Binary / CLI | `rtailscale` |
-| MCP tool | `tailscale` |
+| MCP tools | 83 `tailscale_*` tools; legacy dispatcher unlisted |
 | Cargo workspace | 2 members: `.` (root) and `xtask` |
 | Edition / MSRV | 2024 / Rust 1.99.1 |
 | Service port | `40040` (HTTP MCP, `TAILSCALE_MCP_PORT`) |
 | Upstream API | Tailscale REST v2 — devices, users, keys, ACL policy, DNS, routes |
-| Shared auth crate | `lab-auth`, pinned by git rev from `dinglebear-ai/labby` |
+| Shared auth crate | `labby-auth` (dependency alias `lab-auth`), pinned by git rev from `dinglebear-ai/labby` |
 
-`Cargo.toml` pins **`rmcp = "=3.0.0-beta.2"`** exactly. Declared and locked agree, and the `=` prevents the caret drift this repo previously suffered (it declared 1.6.0 while the lock had moved on). `rmcp-macros` resolves to `3.0.0` as a transitive of the `macros` feature — do not pin it to the beta, it will not resolve.
+`Cargo.toml` pins RMCP exactly at **3.17.1**. The current direct dependency versions are in the manifest; the lockfile is authoritative. Use Rust 1.99.1 and run the full locked checks after dependency updates.
 
-**No Claude Code plugin hooks.** `plugins/tailscale/` ships a manifest, `.mcp.json`, a skill, and a bundled binary — deliberately no `hooks/` directory and no `hooks` key in the manifest. `scripts/validate-plugin-layout.sh` enforces this. Setup is still reachable as an explicit CLI command (`rtailscale setup check|repair|plugin-hook`); it just no longer runs automatically at session start.
+**No Claude Code plugin hooks.** `plugins/tailscale/` ships native and portable manifests, stdio MCP wiring, and a skill — deliberately no `hooks/` directory and no `hooks` key in the manifest. `scripts/validate-plugin-layout.sh` enforces this. Setup is still reachable as an explicit CLI command (`rtailscale setup check|repair|plugin-hook`); it just no longer runs automatically at session start.
 
 ## Module map
 
 | File | Role |
 |------|------|
 | `src/tailscale.rs` | `TailscaleClient` — raw HTTP client, `Authorization: Bearer` header, one method per REST endpoint. Base URL is hardcoded to `https://api.tailscale.com/api/v2`. |
+| `src/catalog.rs` / `src/catalog.json` | Reviewed operation registry, validation and response shaping; generated from pinned upstream schema. |
 | `src/app.rs` | `TailscaleService` — business layer, destructive gate lives here |
 | `src/mcp/tools.rs` | Thin shim: parse args, call service, return `Value`. No logic. |
-| `src/mcp/schemas.rs` | MCP tool JSON Schema and `TAILSCALE_ACTIONS` slice |
+| `src/mcp/schemas.rs` | MCP definitions generated from the reviewed operation catalog |
 | `src/mcp/rmcp_server.rs` | RMCP `ServerHandler`: tools, resources, prompts |
 | `src/mcp/routes.rs` | Axum router: `/mcp`, `/health`, OAuth discovery routes |
 | `src/mcp/prompts.rs` | MCP prompts — one prompt, `network_status` |
@@ -53,35 +54,21 @@ Neither `cli.rs` nor `mcp/tools.rs` may contain business logic. They parse their
 
 Violating this rule means the CLI and MCP tool can diverge in behavior. Do not add logic to shims.
 
-## How to add a new action
+## API catalog maintenance
 
-1. **`src/tailscale.rs`** — add `pub async fn your_action(&self) -> Result<Value>` that calls `self.get_json(...)` (or posts for writes).
+Use the pinned [upstream API coverage](docs/api-coverage.md) and `scripts/tailscale-catalog.py`.
+Review changes before regenerating the catalog and schema documentation. Keep credential
+operations out of the catalog; unknown tools and arguments fail closed.
+Named CLI and MCP calls both delegate to `TailscaleService::operation`.
+Test with offline fixtures, not with live network mutations.
 
-2. **`src/app.rs`** — add a delegating method: `pub async fn your_action(&self) -> Result<Value> { self.client.your_action().await }`. Add guard logic here if needed (not in the shim).
+## Write gate
 
-3. **`src/mcp/tools.rs`** — add the match arm: `"your_action" => state.service.your_action().await,`. Also add the description to `HELP_TEXT`.
-
-4. **`src/mcp/schemas.rs`** — add `"your_action"` to the `TAILSCALE_ACTIONS` slice.
-
-5. **`src/cli.rs`** — add the `CliCommand` variant, parse arm in `CliCommand::parse`, and dispatch arm in `run`.
-
-For actions with parameters (like `device` with `id`), follow the `device` pattern in `tools.rs` using `string_arg` / `bool_arg` / `require_id`.
-
-## Tailnet path pattern
-
-`TailscaleClient` has two URL helpers:
-
-- `tailnet_url(path)` → `https://api.tailscale.com/api/v2/tailnet/<tailnet>/<path>` — use for tailnet-scoped endpoints (devices, keys, acl, dns, users)
-- `device_url(device_id, path)` → `https://api.tailscale.com/api/v2/device/<id>/<path>` — use for device-specific endpoints
-
-## Destructive gate
-
-The gate lives exclusively in `app.rs::TailscaleService::delete_device`. It checks:
-
-1. `self.allow_destructive` — set at construction from `TAILSCALE_ALLOW_DESTRUCTIVE`
-2. `confirm: bool` — passed by the caller
-
-Both must be true. The shim in `tools.rs` extracts `confirm` from args and passes it through — no gate logic in the shim.
+Every named write requires server opt-in (`TAILSCALE_ALLOW_DESTRUCTIVE=true`),
+caller confirmation, and `tailscale:admin` for scoped HTTP callers.
+Legacy callers retain their existing behavior; device deletion still requires the
+server setting and caller confirmation. The service uses a configured Tailscale
+credential and is not a tenant isolation boundary.
 
 ## Auth policies
 
@@ -120,9 +107,9 @@ cargo fmt                    # format
 just validate-plugin         # scripts/validate-plugin-layout.sh
 ```
 
-## CLI ↔ MCP parity table
+## CLI ↔ legacy MCP parity table
 
-Every MCP action has a CLI equivalent. Both shims call the same `TailscaleService` method.
+All named operations use `rtailscale api <tool-name> <json-object>`. The table below documents legacy shortcuts. Both shims delegate to the same service.
 
 | Service Method | MCP Action | CLI Command |
 |---|---|---|

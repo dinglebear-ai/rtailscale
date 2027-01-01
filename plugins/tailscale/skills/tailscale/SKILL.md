@@ -1,7 +1,7 @@
 ---
 name: tailscale
 description: >
-  tailscale-rmcp MCP server — query and manage your Tailscale network from Claude.
+  tailscale-rmcp MCP server — query and manage your Tailscale network from Claude Code or Codex.
   Use this skill whenever the user mentions Tailscale devices, tailnet status,
   VPN nodes, MagicDNS, Tailscale ACL, access control policy, subnet routes,
   tailnet members, API keys, or wants to authorize or delete a device. Trigger
@@ -15,7 +15,7 @@ description: >
 
 # Tailscale Skill
 
-Prefer the named MCP tools from `tools/list`. Each has a separate input
+When first configuring the plugin, use the locally configured tailnet credentials. Do not put secrets in chat or tool inputs. Prefer the named MCP tools from `tools/list`. Each has a separate input
 schema. Use `tailscale_list_tailnet_devices` with `{}`, then
 `tailscale_get_device` or `tailscale_list_device_routes` with `deviceId`.
 For users, DNS or ACLs, start with `tailscale_list_users`,

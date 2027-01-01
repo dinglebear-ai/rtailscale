@@ -17,7 +17,7 @@ jobs:
   rust:
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fast-rust.yml@ac57c3208cf92d71c5971bb936df51c400cb1ccf
+    uses: dinglebear-ai/workflows/.github/workflows/fast-rust.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
       toolchain: "1.99.1"
     secrets: inherit
@@ -25,7 +25,7 @@ jobs:
   npm:
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fast-node.yml@d1a41a7af9c41189e0f1062234364f5814bda99d
+    uses: dinglebear-ai/workflows/.github/workflows/fast-node.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
       working-directory: packages/tailscale-rmcp
       enable-cache: false
@@ -39,22 +39,22 @@ jobs:
   workflow-policy:
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fleet-policy.yml@d1a41a7af9c41189e0f1062234364f5814bda99d
+    uses: dinglebear-ai/workflows/.github/workflows/fleet-policy.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     secrets: inherit
 
   repository-policy:
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/repository-policy.yml@d1a41a7af9c41189e0f1062234364f5814bda99d
+    uses: dinglebear-ai/workflows/.github/workflows/repository-policy.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     secrets: inherit
 
   fleet-contract:
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fleet-contract.yml@d1a41a7af9c41189e0f1062234364f5814bda99d
+    uses: dinglebear-ai/workflows/.github/workflows/fleet-contract.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
       profile: rust
-      implementation-ref: d1a41a7af9c41189e0f1062234364f5814bda99d
+      implementation-ref: 453c5def1705d1abc0c78130488ad986c5c8c9a3
     secrets: inherit
 
   ci:

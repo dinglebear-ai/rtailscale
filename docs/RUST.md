@@ -6,7 +6,7 @@ updated: 2026-07-30
 
 # Rust Development
 
-Minimum supported Rust version: 1.86.
+Minimum supported Rust version: 1.99.1.
 
 ```bash
 cargo fmt --check
@@ -21,7 +21,7 @@ Release binary:
 target/release/rtailscale
 ```
 
-The crate uses RMCP 1.6 with Streamable HTTP server and stdio transport
+The crate uses RMCP 3.17.1 with Streamable HTTP server and stdio transport
 features enabled. The source layout follows the RMCP family rule that `cli.rs`
 and `mcp/tools.rs` are thin shims over `TailscaleService`.
 

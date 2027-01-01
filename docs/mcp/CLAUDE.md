@@ -6,7 +6,7 @@ Important files:
 
 - `CONNECT.md` - client connection examples
 - `TRANSPORT.md` - stdio and Streamable HTTP behavior
-- `TOOLS.md` - action-dispatched `tailscale` tool
+- `TOOLS.md` - named tools and legacy `tailscale` dispatcher
 - `SCHEMA.md` - input/output schema and protocol metadata
 - `RESOURCES.md` - MCP resource behavior
 - `AUTH.md` - HTTP auth policy

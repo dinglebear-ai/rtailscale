@@ -25,8 +25,8 @@ https://api.tailscale.com/api/v2
 HTTP MCP is mounted with Axum under `/mcp`. The RMCP handler advertises tools,
 resources, prompts, server info, icons, and `_meta`.
 
-The service exposes one action-dispatched tool. Response shaping happens at the
+The service exposes 83 named tools with validated arguments, plus a legacy dispatcher. Response shaping happens at the
 MCP result boundary so every tool call returns the same `{ ok, data, error }`
 shape.
 
-Destructive policy lives in `TailscaleService::delete_device`.
+Write policy lives in `TailscaleService::operation`; legacy deletion retains its dedicated gate.

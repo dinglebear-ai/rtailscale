@@ -83,7 +83,7 @@ The repo, crate, and npm package use the RMCP family name. The shipped binary is
 | Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `rtailscale` for the current Linux host. |
 | Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40040`. |
 | Build from source | `cargo build --release` | Development and audits. | Produces `target/release/rtailscale`. |
-| Plugin | `claude plugin install plugins/tailscale` | Claude Code local plugin setup from this checkout. | Ships the skill, `.mcp.json`, and a bundled binary. No hooks — run `rtailscale setup check` yourself if you want the environment verified. |
+| Plugin | `claude plugin install plugins/tailscale` | Claude Code and Codex plugin manifests from this checkout. | Both start `rtailscale mcp` from PATH and ship the skill. No hooks; see [setup guide](docs/SETUP.md). |
 
 ### npm / npx
 
@@ -114,7 +114,7 @@ cargo build --release
 ./target/release/rtailscale --help
 ```
 
-Minimum supported Rust version: 1.86.
+Minimum supported Rust version: 1.99.1 (RMCP 3.17.1, reqwest 0.13, JSON Schema 0.68).
 
 ## Quickstart
 
@@ -290,11 +290,11 @@ actions and original gates. It is no longer advertised in `tools/list`.
 | `delete_device` | Permanently remove a device. | `id`, `confirm=true` | none |
 
 Device IDs may be stable node IDs such as `n1234abc` or legacy numeric device
-IDs. Use `action=devices` first to discover IDs.
+IDs. Discover IDs through the read-only device list first.
 
 ## CLI Reference
 
-The binary calls the same service layer as the MCP tool:
+The CLI and named tools call the same service layer:
 
 ```bash
 rtailscale api tailscale_get_dns_configuration '{}'
@@ -398,7 +398,7 @@ CLI shim         (src/cli.rs)        argv -> service -> stdout
 - Docker/OCI metadata uses `ghcr.io/dinglebear-ai/rtailscale:<version>` (see
   `docker-compose.prod.yml`). The image path still uses the pre-transfer owner
   namespace even though the repo now lives at `dinglebear-ai/rtailscale`.
-- `plugins/tailscale/.mcp.json` must launch `npx -y @dinglebear/rtailscale mcp` so
+- `plugins/tailscale/.mcp.json` must launch `rtailscale mcp` so
   stdio clients start the MCP transport rather than the HTTP server.
 - `plugins/tailscale/` ships no Claude Code hooks; `scripts/validate-plugin-layout.sh`
   fails if a `hooks/` directory reappears.

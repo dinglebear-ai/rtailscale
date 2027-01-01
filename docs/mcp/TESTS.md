@@ -30,7 +30,7 @@ Live HTTP checks:
 ```bash
 curl -sf https://ts.tootie.tv/health
 mcporter tools --config config/mcporter.json tailscale-rmcp
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=devices
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_tailnet_devices
 ```
 
 Live checks require a configured API key and endpoint auth.
