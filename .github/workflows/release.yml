@@ -3,9 +3,11 @@ name: Release
 on:
   release:
     types: [published]
+  # One-time recovery path for the already-published, immutable v0.2.0 tag.
+  workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.event.release.tag_name }}
+  group: release-${{ github.event.release.tag_name || 'v0.2.0' }}
   cancel-in-progress: false
 
 permissions:
@@ -20,20 +22,35 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.value }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
     steps:
       - id: version
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || 'v0.2.0' }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]
-          echo "value=${TAG#v}" >> "$GITHUB_OUTPUT"
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          refs="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          sha="$(printf '%s\n' "$refs" | awk '$2 ~ /\^\{\}$/ {print $1}')"
+          if [[ -z "$sha" ]]; then sha="$(printf '%s\n' "$refs" | awk 'NR == 1 {print $1}')"; fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            test "$sha" = 5dbc6fd5b49f6cf997532fc45a8c398bfecb9b44
+          fi
+          relation="$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq .status)"
+          [[ "$relation" == ahead || "$relation" == identical ]]
+          printf 'value=%s\ntag=%s\nsha=%s\n' "${TAG#v}" "$TAG" "$sha" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build hosted x86_64 release assets
     needs: [meta]
     uses: dinglebear-ai/workflows/.github/workflows/hosted-rust-platform-release.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
-      checkout-ref: ${{ github.event.release.tag_name }}
+      checkout-ref: ${{ needs.meta.outputs.sha }}
       targets-json: >-
         [{"runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu"},
          {"runner":"windows-2025","target":"x86_64-pc-windows-msvc"}]
@@ -71,15 +88,18 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && '5dbc6fd5b49f6cf997532fc45a8c398bfecb9b44' || github.event.release.tag_name }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           toolchain: "1.99.1"
           targets: aarch64-apple-darwin
       - name: Build and verify native binary
+        env:
+          EXPECTED_SHA: ${{ needs.meta.outputs.sha }}
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           cargo build --release --locked --target aarch64-apple-darwin --bin rtailscale
           mkdir -p dist package
           cp target/aarch64-apple-darwin/release/rtailscale package/rtailscale
@@ -97,10 +117,10 @@ jobs:
 
   github-release:
     name: Attach verified release assets
-    needs: [build, build-macos-arm64]
+    needs: [meta, build, build-macos-arm64]
     uses: dinglebear-ai/workflows/.github/workflows/github-release.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
-      release-tag: ${{ github.event.release.tag_name }}
+      release-tag: ${{ needs.meta.outputs.tag }}
       artifact-pattern: rtailscale-*
 
   npm:
@@ -108,11 +128,9 @@ jobs:
     needs: [meta, github-release]
     uses: dinglebear-ai/workflows/.github/workflows/npm-trusted-publish.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3
     with:
-      checkout-ref: ${{ github.event.release.tag_name }}
+      checkout-ref: ${{ needs.meta.outputs.sha }}
       expected-version: ${{ needs.meta.outputs.version }}
       working-directory: packages/tailscale-rmcp
       enable-cache: false
       install-command: "true"
       verify-command: npm test && npm run check && npm pack --dry-run --json
-    secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
