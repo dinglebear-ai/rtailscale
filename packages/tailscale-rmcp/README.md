@@ -2,10 +2,10 @@
 
 Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.
 
-The server advertises 83 named MCP tools. Each tool has its own input
+The server advertises 81 named MCP tools. Each tool has its own input
 schema, including required fields, typed request bodies and confirmation
 rules. See the [API coverage table](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/api-coverage.md)
-for the 37 reads and policy previews, 46 gated writes and 10 exclusions.
+for the 37 reads and policy previews, 44 gated writes and 12 exclusions.
 
 **30-second path:** set `TAILSCALE_API_KEY`, then run
 `npx -y @dinglebear/rtailscale devices --json` -> start loopback HTTP with

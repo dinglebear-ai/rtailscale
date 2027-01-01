@@ -15,7 +15,7 @@ with the RMCP family.
 
 ## Named API commands
 
-Use `rtailscale api <tool-name> <json-arguments>` for all 83 supported
+Use `rtailscale api <tool-name> <json-arguments>` for all 81 supported
 operations. See the [catalog](api-coverage.md) and use its documented inputs.
 Example read-only operation:
 

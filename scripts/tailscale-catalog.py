@@ -28,6 +28,8 @@ excluded = {
     "updatePostureIntegration": "May require provider credentials",
     "setLogStreamingConfiguration": "May require logging destination credentials",
     "createOrganizationTailnet": "Returns bootstrap credentials",
+    "getAwsExternalId": "Returns an external trust identifier not exposed through agent tools",
+    "validateAwsExternalId": "External trust integration setup belongs in the operator console",
 }
 required_fields = {
     "batchUpdateCustomDevicePostureAttributes": "nodes",
@@ -39,7 +41,6 @@ required_fields = {
     "updateUserRole": "role",
     "updateWebhook": "subscriptions",
     "updateServiceDeviceApproval": "approved",
-    "validateAwsExternalId": "roleArn",
 }
 
 

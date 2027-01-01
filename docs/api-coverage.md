@@ -40,8 +40,6 @@ Source: [Tailscale REST v2](https://api.tailscale.com/api/v2). Regenerate with `
 | `tailscale_get_log_streaming_status` | `GET /tailnet/{tailnet}/logging/{logType}/stream/status` | logType |
 | `tailscale_get_log_streaming_configuration` | `GET /tailnet/{tailnet}/logging/{logType}/stream` | logType |
 | `tailscale_disable_log_streaming` | `DELETE /tailnet/{tailnet}/logging/{logType}/stream` | logType, confirm |
-| `tailscale_get_aws_external_id` | `POST /tailnet/{tailnet}/aws-external-id` | body, confirm |
-| `tailscale_validate_aws_external_id` | `POST /tailnet/{tailnet}/aws-external-id/{id}/validate-aws-trust-policy` | id, body, confirm |
 | `tailscale_list_dns_nameservers` | `GET /tailnet/{tailnet}/dns/nameservers` |  |
 | `tailscale_set_dns_nameservers` | `POST /tailnet/{tailnet}/dns/nameservers` | body, confirm |
 | `tailscale_get_dns_preferences` | `GET /tailnet/{tailnet}/dns/preferences` |  |
@@ -106,3 +104,5 @@ Source: [Tailscale REST v2](https://api.tailscale.com/api/v2). Regenerate with `
 - `updatePostureIntegration`: May require provider credentials.
 - `setLogStreamingConfiguration`: May require logging destination credentials.
 - `createOrganizationTailnet`: Returns bootstrap credentials.
+- `getAwsExternalId`: Returns an external trust identifier not exposed through agent tools.
+- `validateAwsExternalId`: External trust integration setup belongs in the operator console.

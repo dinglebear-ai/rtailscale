@@ -100,7 +100,7 @@ async fn plugin_stdio_serves_catalog_with_fixture_credentials() {
     let result: Value = serde_json::from_str(&result).unwrap();
     assert_eq!(result["id"], 2);
     let tools = result["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 83);
+    assert_eq!(tools.len(), 81);
     assert!(
         tools
             .iter()

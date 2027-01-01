@@ -2,7 +2,7 @@
 
 ## What this project is
 
-`tailscale-rmcp` is a Rust binary (`rtailscale`) that bridges Claude to the Tailscale REST API (`https://api.tailscale.com/api/v2`) via the Model Context Protocol. It advertises 83 named, schema-validated MCP tools, plus equivalent `rtailscale api` CLI calls. The old unlisted `tailscale` dispatcher remains for compatibility.
+`tailscale-rmcp` is a Rust binary (`rtailscale`) that bridges Claude to the Tailscale REST API (`https://api.tailscale.com/api/v2`) via the Model Context Protocol. It advertises 81 named, schema-validated MCP tools, plus equivalent `rtailscale api` CLI calls. The old unlisted `tailscale` dispatcher remains for compatibility.
 
 ## Repo facts
 

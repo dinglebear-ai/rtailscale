@@ -6,7 +6,7 @@ updated: 2026-07-30
 
 # MCP Tool Reference
 
-See [named API tools](../api-coverage.md) for all 83 operations. Use
+See [named API tools](../api-coverage.md) for all 81 operations. Use
 `tools/list` to discover argument types and required fields. Write tools
 require `confirm=true` and the server mutation gate; scoped HTTP callers
 must have `tailscale:admin`.

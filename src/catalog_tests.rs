@@ -9,7 +9,9 @@ const BASE: &str = "https://api.tailscale.com/api/v2";
 fn reviewed_operations_have_closed_schemas_and_unique_routes() {
     let mut names = HashSet::new();
     let mut routes = HashSet::new();
-    assert_eq!(operations().len(), 83);
+    assert_eq!(operations().len(), 81);
+    assert!(find("tailscale_get_aws_external_id").is_none());
+    assert!(find("tailscale_validate_aws_external_id").is_none());
     for op in operations() {
         assert!(names.insert(&op.name));
         assert!(routes.insert((&op.method, &op.path)));
