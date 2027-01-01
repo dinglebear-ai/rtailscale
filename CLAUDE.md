@@ -14,7 +14,7 @@
 | Binary / CLI | `rtailscale` |
 | MCP tool | `tailscale` |
 | Cargo workspace | 2 members: `.` (root) and `xtask` |
-| Edition / MSRV | 2024 / Rust 1.97.1 |
+| Edition / MSRV | 2024 / Rust 1.99.1 |
 | Service port | `40040` (HTTP MCP, `TAILSCALE_MCP_PORT`) |
 | Upstream API | Tailscale REST v2 — devices, users, keys, ACL policy, DNS, routes |
 | Shared auth crate | `lab-auth`, pinned by git rev from `dinglebear-ai/labby` |

@@ -18,6 +18,8 @@ jobs:
     permissions:
       contents: read
     uses: dinglebear-ai/workflows/.github/workflows/fast-rust.yml@ac57c3208cf92d71c5971bb936df51c400cb1ccf
+    with:
+      toolchain: "1.99.1"
     secrets: inherit
 
   npm:
