@@ -1,0 +1,2887 @@
+[
+  {
+    "name": "tailscale_list_tailnet_devices",
+    "summary": "List tailnet devices",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/devices",
+    "write": false,
+    "query": [
+      "fields"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "string",
+          "enum": [
+            "all",
+            "default"
+          ]
+        },
+        "filters": {
+          "type": "object",
+          "description": "Device properties to match exactly; arrays repeat the parameter.",
+          "propertyNames": {
+            "enum": [
+              "addresses",
+              "id",
+              "nodeId",
+              "user",
+              "name",
+              "hostname",
+              "clientVersion",
+              "updateAvailable",
+              "os",
+              "created",
+              "connectedToControl",
+              "lastSeen",
+              "keyExpiryDisabled",
+              "expires",
+              "authorized",
+              "isExternal",
+              "multipleConnections",
+              "machineKey",
+              "nodeKey",
+              "blocksIncomingConnections",
+              "enabledRoutes",
+              "advertisedRoutes",
+              "clientConnectivity",
+              "tags",
+              "tailnetLockError",
+              "tailnetLockKey",
+              "sshEnabled",
+              "postureIdentity",
+              "postureStatus",
+              "isEphemeral",
+              "distro"
+            ]
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "boolean",
+                  "number"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_batch_update_custom_device_posture_attributes",
+    "summary": "Batch update custom device posture attributes",
+    "method": "PATCH",
+    "path": "/tailnet/{tailnet}/device-attributes",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "value"
+                      ],
+                      "properties": {
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
+                        },
+                        "expiry": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "comment": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "nodes"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_device",
+    "summary": "Get a device",
+    "method": "GET",
+    "path": "/device/{deviceId}",
+    "write": false,
+    "query": [
+      "fields"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "string",
+          "enum": [
+            "all",
+            "default"
+          ]
+        }
+      },
+      "required": [
+        "deviceId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_device",
+    "summary": "Delete a device",
+    "method": "DELETE",
+    "path": "/device/{deviceId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_expire_device_key",
+    "summary": "Expire a device's key",
+    "method": "POST",
+    "path": "/device/{deviceId}/expire",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_device_routes",
+    "summary": "List device routes",
+    "method": "GET",
+    "path": "/device/{deviceId}/routes",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "deviceId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_device_routes",
+    "summary": "Set device routes",
+    "method": "POST",
+    "path": "/device/{deviceId}/routes",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "routes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "routes"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_authorize_device",
+    "summary": "Authorize device",
+    "method": "POST",
+    "path": "/device/{deviceId}/authorized",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "authorized"
+          ],
+          "properties": {
+            "authorized": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_device_name",
+    "summary": "Set device name",
+    "method": "POST",
+    "path": "/device/{deviceId}/name",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_device_tags",
+    "summary": "Set device tags",
+    "method": "POST",
+    "path": "/device/{deviceId}/tags",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tags"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_device_key",
+    "summary": "Update device key",
+    "method": "POST",
+    "path": "/device/{deviceId}/key",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "keyExpiryDisabled"
+          ],
+          "properties": {
+            "keyExpiryDisabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_device_ip",
+    "summary": "Set device IPv4 address",
+    "method": "POST",
+    "path": "/device/{deviceId}/ip",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "ipv4"
+          ],
+          "properties": {
+            "ipv4": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_device_posture_attributes",
+    "summary": "Get device posture attributes",
+    "method": "GET",
+    "path": "/device/{deviceId}/attributes",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "deviceId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_custom_device_posture_attributes",
+    "summary": "Set custom device posture attributes",
+    "method": "POST",
+    "path": "/device/{deviceId}/attributes/{attributeKey}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attributeKey": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "expiry": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "comment": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "attributeKey",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_custom_device_posture_attributes",
+    "summary": "Delete custom device posture attributes",
+    "method": "DELETE",
+    "path": "/device/{deviceId}/attributes/{attributeKey}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attributeKey": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "attributeKey",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_device_invites",
+    "summary": "List device invites",
+    "method": "GET",
+    "path": "/device/{deviceId}/device-invites",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "deviceId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_create_device_invites",
+    "summary": "Create device invites",
+    "method": "POST",
+    "path": "/device/{deviceId}/device-invites",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "multiUse": {
+                "type": "boolean"
+              },
+              "allowExitNode": {
+                "type": "boolean"
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "email"
+            ]
+          },
+          "minItems": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_user_invites",
+    "summary": "List user invites",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/user-invites",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_create_user_invites",
+    "summary": "Create user invites",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/user-invites",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "member",
+                  "admin",
+                  "it-admin",
+                  "network-admin",
+                  "billing-admin",
+                  "auditor"
+                ]
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "email"
+            ]
+          },
+          "minItems": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_user_invite",
+    "summary": "Get a user invite",
+    "method": "GET",
+    "path": "/user-invites/{userInviteId}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userInviteId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "userInviteId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_user_invite",
+    "summary": "Delete a user invite",
+    "method": "DELETE",
+    "path": "/user-invites/{userInviteId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userInviteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userInviteId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_resend_user_invite",
+    "summary": "Resend a user invite",
+    "method": "POST",
+    "path": "/user-invites/{userInviteId}/resend",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userInviteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userInviteId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_device_invite",
+    "summary": "Get a device invite",
+    "method": "GET",
+    "path": "/device-invites/{deviceInviteId}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceInviteId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "deviceInviteId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_device_invite",
+    "summary": "Delete a device invite",
+    "method": "DELETE",
+    "path": "/device-invites/{deviceInviteId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceInviteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceInviteId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_resend_device_invite",
+    "summary": "Resend a device invite",
+    "method": "POST",
+    "path": "/device-invites/{deviceInviteId}/resend",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "deviceInviteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "deviceInviteId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_configuration_audit_logs",
+    "summary": "List configuration audit logs",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/logging/configuration",
+    "write": false,
+    "query": [
+      "start",
+      "end",
+      "actor",
+      "target",
+      "event"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "event": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ADMIN_CONSOLE.LOGIN",
+              "ADMIN_CONSOLE.LOGOUT",
+              "API_KEY.CREATE",
+              "API_KEY.EXPIRED",
+              "API_KEY.REVOKE",
+              "BILLING.CANCEL.SUBSCRIPTION",
+              "BILLING.CREATE.SUBSCRIPTION",
+              "BILLING.UPDATE.ADDRESS",
+              "BILLING.UPDATE.BILLING_OWNER",
+              "BILLING.UPDATE.EMAIL",
+              "BILLING.UPDATE.PAYMENT_INFO",
+              "BILLING.UPDATE.STRIPE_CUSTOMER_ID",
+              "BILLING.UPDATE.SUBSCRIPTION",
+              "FAILED_REQUEST.UPDATE",
+              "GROUP.PUSH_GROUP.ATTRIBUTES",
+              "GROUP.UPDATE.USER_ROLE",
+              "INVITE.ACCEPT.FEATURE",
+              "INVITE.ACCEPT.NODE_SHARE",
+              "INVITE.ACCEPT.TAILNET_INVITE",
+              "INVITE.CREATE.FEATURE",
+              "INVITE.CREATE.NODE_SHARE",
+              "INVITE.CREATE.TAILNET_INVITE",
+              "INVITE.DELETE.NODE_SHARE",
+              "INVITE.DELETE.TAILNET_INVITE",
+              "INVITE.RESEND.NODE_SHARE",
+              "INVITE.RESEND.TAILNET_INVITE",
+              "NODE.APPROVE",
+              "NODE.CREATE",
+              "NODE.CREATE.ATTRIBUTES",
+              "NODE.DELETE",
+              "NODE.DELETE.ATTRIBUTES",
+              "NODE.DISABLE.KEY_EXPIRY",
+              "NODE.DISCONNECT_NODE.CLIENT_LOG",
+              "NODE.ENABLE.KEY_EXPIRY",
+              "NODE.EXPIRED.KEY_EXPIRY_TIME",
+              "NODE.LOGIN",
+              "NODE.LOGOUT",
+              "NODE.REVOKE",
+              "NODE.UPDATE.ACL_TAGS",
+              "NODE.UPDATE.ALLOWED_IPS",
+              "NODE.UPDATE.ATTRIBUTES",
+              "NODE.UPDATE.AUTO_APPROVED_ROUTES",
+              "NODE.UPDATE.EXIT_NODE",
+              "NODE.UPDATE.KEY_EXPIRY_TIME",
+              "NODE.UPDATE.MACHINE_NAME",
+              "NODE.UPDATE.POSTURE_IDENTITY",
+              "NODE.UPDATE.TKA",
+              "SHARE.CREATE",
+              "SHARE.DELETE",
+              "SHARE.UPDATE",
+              "TAILNET.ACCEPT.FEATURE",
+              "TAILNET.CREATE",
+              "TAILNET.CREATE.LOGSTREAM_ENDPOINT",
+              "TAILNET.CREATE.POSTURE_INTEGRATION",
+              "TAILNET.CREATE.TKA",
+              "TAILNET.DELETE.LOGSTREAM_ENDPOINT",
+              "TAILNET.DELETE.POSTURE_INTEGRATION",
+              "TAILNET.DELETE.TKA",
+              "TAILNET.DISABLE.COLLECT_POSTURE_IDENTITY",
+              "TAILNET.DISABLE.COLLECT_SERVICES",
+              "TAILNET.DISABLE.FILE_SHARING",
+              "TAILNET.DISABLE.GEOSTEERING",
+              "TAILNET.DISABLE.HTTPS",
+              "TAILNET.DISABLE.LOG_EXIT_FLOWS",
+              "TAILNET.DISABLE.MACHINE_APPROVAL_NEEDED",
+              "TAILNET.DISABLE.MAGIC_DNS",
+              "TAILNET.DISABLE.MULLVAD_VPN",
+              "TAILNET.DISABLE.NETWORK_FLOW_LOGGING",
+              "TAILNET.DISABLE.SCIM",
+              "TAILNET.DISABLE.TKA",
+              "TAILNET.DISABLE.USER_APPROVAL_REQUIRED",
+              "TAILNET.ENABLE.COLLECT_POSTURE_IDENTITY",
+              "TAILNET.ENABLE.COLLECT_SERVICES",
+              "TAILNET.ENABLE.FILE_SHARING",
+              "TAILNET.ENABLE.GEOSTEERING",
+              "TAILNET.ENABLE.HTTPS",
+              "TAILNET.ENABLE.LOG_EXIT_FLOWS",
+              "TAILNET.ENABLE.MACHINE_APPROVAL_NEEDED",
+              "TAILNET.ENABLE.MAGIC_DNS",
+              "TAILNET.ENABLE.MULLVAD_VPN",
+              "TAILNET.ENABLE.NETWORK_FLOW_LOGGING",
+              "TAILNET.ENABLE.SCIM",
+              "TAILNET.ENABLE.TKA",
+              "TAILNET.ENABLE.USER_APPROVAL_REQUIRED",
+              "TAILNET.JOIN",
+              "TAILNET.JOIN_WAITLIST.FEATURE",
+              "TAILNET.LEAVE",
+              "TAILNET.UPDATE.ACCOUNT_EMAIL",
+              "TAILNET.UPDATE.ACL",
+              "TAILNET.UPDATE.DNS_CONFIG",
+              "TAILNET.UPDATE.LOGSTREAM_ENDPOINT",
+              "TAILNET.UPDATE.MAX_KEY_DURATION",
+              "TAILNET.UPDATE.POSTURE_INTEGRATION",
+              "TAILNET.UPDATE.ROUTE_SELECTION",
+              "TAILNET.UPDATE.SECURITY_EMAIL",
+              "TAILNET.UPDATE.SUPPORT_EMAIL",
+              "TAILNET.UPDATE.TCD",
+              "TAILNET.UPDATE.TKA",
+              "TAILNET.VERIFY.ACCOUNT_EMAIL",
+              "TAILNET.VERIFY.SECURITY_EMAIL",
+              "TAILNET.VERIFY.SUPPORT_EMAIL",
+              "USER.APPROVE",
+              "USER.CREATE",
+              "USER.DELETE",
+              "USER.INVITE",
+              "USER.PUSH_USER.ATTRIBUTES",
+              "USER.RESEND.TAILNET_INVITE",
+              "USER.RESTORE",
+              "USER.RESTORE_GLOBAL",
+              "USER.SUSPEND",
+              "USER.SUSPEND_GLOBAL",
+              "USER.UPDATE.USER_ROLE",
+              "WEBHOOK_ENDPOINT.CREATE",
+              "WEBHOOK_ENDPOINT.DELETE",
+              "WEBHOOK_ENDPOINT.UPDATE.SECRET",
+              "WEBHOOK_ENDPOINT.UPDATE.SUBSCRIBED_EVENTS",
+              "WEB_INTERFACE.LOGIN",
+              "WEB_INTERFACE.LOGOUT",
+              "PAM_CONNECTOR.CREATE",
+              "PAM_CONNECTOR.CREATE.ACCESS_TOKEN",
+              "PAM_CONNECTOR.DELETE",
+              "PAM_CONNECTOR.DISABLE.ACCESS_TOKEN",
+              "PAM_CONNECTOR.UPDATE",
+              "PAM_SERVICE.CREATE",
+              "PAM_SERVICE.DELETE",
+              "PAM_SERVICE.UPDATE",
+              "PAM_SERVICE_ACCOUNT.CREATE",
+              "PAM_SERVICE_ACCOUNT.CREATE.ACCESS_TOKEN",
+              "PAM_SERVICE_ACCOUNT.DELETE",
+              "PAM_SERVICE_ACCOUNT.UPDATE",
+              "PAM_SETTINGS.CREATE.CUSTOM_DOMAIN",
+              "PAM_SETTINGS.CREATE.NOTIFICATION",
+              "PAM_SETTINGS.CREATE.RECORDING_STORAGE",
+              "PAM_SETTINGS.DELETE.CUSTOM_DOMAIN",
+              "PAM_SETTINGS.DELETE.NOTIFICATION",
+              "PAM_SETTINGS.DELETE.RECORDING_STORAGE",
+              "PAM_SETTINGS.UPDATE",
+              "PAM_SETTINGS.UPDATE.CUSTOM_DOMAIN",
+              "PAM_SETTINGS.UPDATE.NOTIFICATION",
+              "PAM_SETTINGS.UPDATE.SETUP_WIZARD"
+            ]
+          }
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_network_flow_logs",
+    "summary": "List network flow logs",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/logging/network",
+    "write": false,
+    "query": [
+      "start",
+      "end"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_log_streaming_status",
+    "summary": "Get log streaming status",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/logging/{logType}/stream/status",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "logType": {
+          "type": "string",
+          "enum": [
+            "configuration",
+            "network"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "logType"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_log_streaming_configuration",
+    "summary": "Get log streaming configuration",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/logging/{logType}/stream",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "logType": {
+          "type": "string",
+          "enum": [
+            "configuration",
+            "network"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "logType"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_disable_log_streaming",
+    "summary": "Disable log streaming",
+    "method": "DELETE",
+    "path": "/tailnet/{tailnet}/logging/{logType}/stream",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "logType": {
+          "type": "string",
+          "enum": [
+            "configuration",
+            "network"
+          ],
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "logType",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_dns_nameservers",
+    "summary": "List DNS nameservers",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/dns/nameservers",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_dns_nameservers",
+    "summary": "Set DNS nameservers",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/dns/nameservers",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "dns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "dns"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_dns_preferences",
+    "summary": "Get DNS preferences",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/dns/preferences",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_dns_preferences",
+    "summary": "Set DNS preferences",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/dns/preferences",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "magicDNS"
+          ],
+          "properties": {
+            "magicDNS": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_dns_search_paths",
+    "summary": "List DNS search paths",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/dns/searchpaths",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_dns_search_paths",
+    "summary": "Set DNS search paths",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/dns/searchpaths",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "required": [
+            "searchPaths"
+          ],
+          "properties": {
+            "searchPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_split_dns",
+    "summary": "Get split DNS",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/dns/split-dns",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_split_dns",
+    "summary": "Update split DNS",
+    "method": "PATCH",
+    "path": "/tailnet/{tailnet}/dns/split-dns",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_split_dns",
+    "summary": "Set split DNS",
+    "method": "PUT",
+    "path": "/tailnet/{tailnet}/dns/split-dns",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_dns_configuration",
+    "summary": "Get DNS configuration",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/dns/configuration",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_dns_configuration",
+    "summary": "Set DNS configuration",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/dns/configuration",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "nameservers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "useWithExitNode": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "splitDNS": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "useWithExitNode": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "searchPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "preferences": {
+              "type": "object",
+              "properties": {
+                "overrideLocalDNS": {
+                  "type": "boolean"
+                },
+                "magicDNS": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_tailnet_keys",
+    "summary": "List tailnet keys",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/keys",
+    "write": false,
+    "query": [
+      "all"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_key",
+    "summary": "Get key",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/keys/{keyId}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "keyId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_key",
+    "summary": "Delete key",
+    "method": "DELETE",
+    "path": "/tailnet/{tailnet}/keys/{keyId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "keyId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_key",
+    "summary": "Set key",
+    "method": "PUT",
+    "path": "/tailnet/{tailnet}/keys/{keyId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "keyType": {
+              "type": "string",
+              "enum": [
+                "client",
+                "federated"
+              ]
+            },
+            "description": {
+              "type": "string"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "issuer": {
+              "type": "string",
+              "format": "uri"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "audience": {
+              "type": "string"
+            },
+            "customClaimRules": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "keyId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_policy_file",
+    "summary": "Get policy file",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/acl",
+    "write": false,
+    "query": [
+      "details"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "details": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_set_policy_file",
+    "summary": "Set policy file",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/acl",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "ifMatch": {
+          "type": "string",
+          "description": "Quoted ETag from get_policy_file or ts-default.",
+          "pattern": "^(\"[-a-zA-Z0-9]+\"|ts-default)$"
+        },
+        "body": {
+          "type": "object"
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "ifMatch",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_preview_rule_matches",
+    "summary": "Preview rule matches",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/acl/preview",
+    "write": false,
+    "query": [
+      "type",
+      "previewFor"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "user",
+            "ipport"
+          ]
+        },
+        "previewFor": {
+          "type": "string"
+        },
+        "body": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "previewFor",
+        "body"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_validate_and_test_policy_file",
+    "summary": "Validate and test policy file",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/acl/validate",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "src"
+                ],
+                "properties": {
+                  "src": {
+                    "type": "string"
+                  },
+                  "srcPostureAttrs": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    }
+                  },
+                  "proto": {
+                    "type": "string"
+                  },
+                  "accept": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "deny": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "object",
+              "description": "Candidate policy file"
+            }
+          ]
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_posture_integrations",
+    "summary": "List all posture integrations",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/posture/integrations",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_posture_integration",
+    "summary": "Get a posture integration",
+    "method": "GET",
+    "path": "/posture/integrations/{id}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_posture_integration",
+    "summary": "Delete a posture integration",
+    "method": "DELETE",
+    "path": "/posture/integrations/{id}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "id",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_users",
+    "summary": "List users",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/users",
+    "write": false,
+    "query": [
+      "type",
+      "role"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "member",
+            "shared",
+            "all"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "member",
+            "admin",
+            "it-admin",
+            "network-admin",
+            "billing-admin",
+            "auditor",
+            "all"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_user",
+    "summary": "Get a user",
+    "method": "GET",
+    "path": "/users/{userId}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "userId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_user_role",
+    "summary": "Update user role",
+    "method": "POST",
+    "path": "/users/{userId}/role",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "member",
+                "admin",
+                "it-admin",
+                "network-admin",
+                "billing-admin",
+                "auditor"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "role"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_approve_user",
+    "summary": "Approve a user",
+    "method": "POST",
+    "path": "/users/{userId}/approve",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_suspend_user",
+    "summary": "Suspend a user",
+    "method": "POST",
+    "path": "/users/{userId}/suspend",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_restore_user",
+    "summary": "Restore a user",
+    "method": "POST",
+    "path": "/users/{userId}/restore",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_user",
+    "summary": "Delete a user",
+    "method": "POST",
+    "path": "/users/{userId}/delete",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "userId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_contacts",
+    "summary": "Get contacts",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/contacts",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_contact",
+    "summary": "Update contact",
+    "method": "PATCH",
+    "path": "/tailnet/{tailnet}/contacts/{contactType}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "contactType": {
+          "type": "string",
+          "enum": [
+            "account",
+            "support",
+            "security"
+          ],
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "email"
+          ],
+          "properties": {
+            "email": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "contactType",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_resend_contact_verification_email",
+    "summary": "Resend verification email",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/contacts/{contactType}/resend-verification-email",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "contactType": {
+          "type": "string",
+          "enum": [
+            "account",
+            "support",
+            "security"
+          ],
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "contactType",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_webhooks",
+    "summary": "List webhooks",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/webhooks",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_webhook",
+    "summary": "Get webhook",
+    "method": "GET",
+    "path": "/webhooks/{endpointId}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "endpointId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "endpointId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_webhook",
+    "summary": "Update webhook",
+    "method": "PATCH",
+    "path": "/webhooks/{endpointId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "endpointId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "subscriptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "nodeCreated",
+                  "nodeNeedsApproval",
+                  "nodeApproved",
+                  "nodeKeyExpiringInOneDay",
+                  "nodeKeyExpired",
+                  "nodeDeleted",
+                  "nodeSigned",
+                  "nodeNeedsSignature",
+                  "policyUpdate",
+                  "userCreated",
+                  "userNeedsApproval",
+                  "userSuspended",
+                  "userRestored",
+                  "userDeleted",
+                  "userApproved",
+                  "userRoleUpdated",
+                  "subnetIPForwardingNotEnabled",
+                  "exitNodeIPForwardingNotEnabled"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "subscriptions"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "endpointId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_webhook",
+    "summary": "Delete webhook",
+    "method": "DELETE",
+    "path": "/webhooks/{endpointId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "endpointId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "endpointId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_test_webhook",
+    "summary": "Test a webhook",
+    "method": "POST",
+    "path": "/webhooks/{endpointId}/test",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "endpointId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "endpointId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_tailnet_settings",
+    "summary": "Get tailnet settings",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/settings",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_tailnet_settings",
+    "summary": "Update tailnet settings",
+    "method": "PATCH",
+    "path": "/tailnet/{tailnet}/settings",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "aclsExternallyManagedOn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "aclsExternalLink": {
+              "type": "string",
+              "format": "uri"
+            },
+            "adminConsoleSessionTimeoutMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            },
+            "devicesApprovalOn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "devicesAutoUpdatesOn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "devicesKeyDurationDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 180
+            },
+            "usersApprovalOn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "usersRoleAllowedToJoinExternalTailnets": {
+              "type": "string",
+              "enum": [
+                "none",
+                "admin",
+                "member"
+              ]
+            },
+            "networkFlowLoggingOn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "routeSelection": {
+              "type": [
+                "string"
+              ],
+              "enum": [
+                "active-passive-failover",
+                "regional-routing",
+                "regional-routing-failover",
+                "magicroute"
+              ]
+            },
+            "postureIdentityCollectionOn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "httpsEnabled": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_services",
+    "summary": "List all Services",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/services",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_service",
+    "summary": "Get a Service",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/services/{serviceName}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "serviceName"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_service",
+    "summary": "Update a Service",
+    "method": "PUT",
+    "path": "/tailnet/{tailnet}/services/{serviceName}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "addrs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "name": {
+              "type": "string"
+            },
+            "displayName": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "comment": {
+              "type": "string"
+            },
+            "ports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "serviceName",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_service",
+    "summary": "Delete a Service",
+    "method": "DELETE",
+    "path": "/tailnet/{tailnet}/services/{serviceName}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "serviceName",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_service_hosts",
+    "summary": "List devices hosting a Service",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/services/{serviceName}/devices",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "serviceName"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_service_device_approval",
+    "summary": "Get approval status of Service on a device",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/services/{serviceName}/device/{deviceId}/approved",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "serviceName",
+        "deviceId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_service_device_approval",
+    "summary": "Update approval status of Service on a device",
+    "method": "POST",
+    "path": "/tailnet/{tailnet}/services/{serviceName}/device/{deviceId}/approved",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "approved": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "approved"
+          ],
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "serviceName",
+        "deviceId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_oauth_apps",
+    "summary": "List OAuth apps",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/oauth-apps",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_get_oauth_app",
+    "summary": "Get OAuth app",
+    "method": "GET",
+    "path": "/tailnet/{tailnet}/oauth-apps/{appId}",
+    "write": false,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "appId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_update_oauth_app",
+    "summary": "Update OAuth app",
+    "method": "PUT",
+    "path": "/tailnet/{tailnet}/oauth-apps/{appId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "name",
+            "redirectURIs",
+            "scopes"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 50,
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "redirectURIs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowedNodeAttributes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "appId",
+        "body",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_delete_oauth_app",
+    "summary": "Delete OAuth app",
+    "method": "DELETE",
+    "path": "/tailnet/{tailnet}/oauth-apps/{appId}",
+    "write": true,
+    "query": [],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicit operator confirmation required."
+        }
+      },
+      "required": [
+        "appId",
+        "confirm"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tailscale_list_organization_tailnets",
+    "summary": "List tailnets",
+    "method": "GET",
+    "path": "/organizations/{organization}/tailnets",
+    "write": false,
+    "query": [
+      "limit",
+      "cursor"
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "organization"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

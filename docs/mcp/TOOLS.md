@@ -6,13 +6,23 @@ updated: 2026-07-30
 
 # MCP Tool Reference
 
-One tool is exposed:
+See [named API tools](../api-coverage.md) for all 81 operations. Use
+`tools/list` to discover argument types and required fields. Write tools
+require `confirm=true` and the server mutation gate; scoped HTTP callers
+must have `tailscale:admin`.
 
-```text
-tailscale
+## Example read
+
+```json
+{
+  "name": "tailscale_get_device",
+  "arguments": {"deviceId": "n1234567890"}
+}
 ```
 
-The required `action` argument selects the operation.
+## Legacy compatibility
+
+The following actions apply only to the old, unlisted `tailscale` dispatcher.
 
 ## Read actions
 
@@ -39,7 +49,7 @@ The required `action` argument selects the operation.
 |---|---|---|
 | `delete_device` | `id`, `confirm=true` | Delete a device when server destructive mode is enabled. |
 
-## Example
+## Legacy example
 
 ```json
 {

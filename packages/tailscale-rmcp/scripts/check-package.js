@@ -326,6 +326,7 @@ function checkTarballInstallSmoke(tarball, tempDir) {
 function supportedTargets(platform) {
   const tuples = [
     ["linux", "x64"],
+    ["darwin", "arm64"],
     ["win32", "x64"],
   ];
   const targets = [];

@@ -12,6 +12,7 @@ use crate::{app::TailscaleService, config::Config};
 
 /// Parsed CLI subcommand.
 pub enum CliCommand {
+    Api { name: String, args: Value },
     Devices,
     Device { id: String },
     Routes { device_id: String },
@@ -29,6 +30,10 @@ impl CliCommand {
     pub fn parse(args: &[String]) -> Result<(Self, bool)> {
         let (args, json) = strip_json_flag(args);
         let cmd = match args.as_slice() {
+            [c, name, input] if c == "api" => CliCommand::Api {
+                name: name.clone(),
+                args: serde_json::from_str(input)?,
+            },
             [c] if c == "devices" => CliCommand::Devices,
             [c, id] if c == "device" => CliCommand::Device { id: id.clone() },
             [c, id] if c == "routes" => CliCommand::Routes {
@@ -64,6 +69,7 @@ impl CliCommand {
 /// Execute a CLI command, printing the result to stdout.
 pub async fn run(service: &TailscaleService, cmd: CliCommand, json: bool) -> Result<()> {
     let result = match cmd {
+        CliCommand::Api { name, args } => service.operation(&name, args).await?,
         CliCommand::Devices => service.devices().await?,
         CliCommand::Device { id } => service.device(&id).await?,
         CliCommand::Routes { device_id } => service.device_routes(&device_id).await?,
@@ -407,7 +413,7 @@ fn check_destructive_warn(allow: bool) -> Option<DoctorCheck> {
             name: "TAILSCALE_ALLOW_DESTRUCTIVE".to_string(),
             ok: true,
             value: Some(
-                "true — WARNING: destructive operations (delete_device) are enabled!".to_string(),
+                "true — WARNING: named mutations and device deletion are enabled!".to_string(),
             ),
             hint: Some(
                 "Set TAILSCALE_ALLOW_DESTRUCTIVE=false if you do not need device deletion."

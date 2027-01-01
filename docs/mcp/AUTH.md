@@ -20,7 +20,7 @@ Non-loopback startup is rejected unless bearer auth, OAuth, or
 Scopes:
 
 - `tailscale:read` for read actions
-- `tailscale:write` for write actions
+- `tailscale:write` for legacy write actions; named writes require `tailscale:admin`
 - `tailscale:admin` satisfies both
 
 The service layer still enforces its own destructive-action gate.

@@ -285,6 +285,7 @@ fn print_usage() {
   rtailscale setup plugin-hook [--no-repair] [--json]
 
 Read:
+  rtailscale api <tool-name> <json>      Execute a named MCP operation
   rtailscale devices [--json]            All devices in the tailnet
   rtailscale device <id> [--json]        Single device details
   rtailscale routes <device-id> [--json] Subnet routes for a device

@@ -18,6 +18,10 @@ function targetFor(platform = process.platform, arch = process.arch) {
     };
   }
 
+  if (platform === "darwin" && arch === "arm64") {
+    return {asset: "rtailscale-macos-arm64.tar.gz", binary: "rtailscale"};
+  }
+
   if (platform === "win32" && arch === "x64") {
     return {
       asset: "rtailscale-windows-x86_64.tar.gz",
@@ -25,7 +29,7 @@ function targetFor(platform = process.platform, arch = process.arch) {
     };
   }
 
-  throw new Error(`Unsupported platform ${platform}/${arch}. Supported targets: linux/x64, win32/x64.`);
+  throw new Error(`Unsupported platform ${platform}/${arch}. Supported targets: linux/x64, darwin/arm64, win32/x64.`);
 }
 
 function releaseVersion(env = process.env) {

@@ -2,19 +2,18 @@
 
 Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.
 
-It exposes one MCP tool, `tailscale`, plus the `rtailscale` CLI. Agents can
-list devices, inspect routes, read API keys, ACL policy, DNS settings, and
-users, authorize devices, and delete devices when the destructive gate is
-explicitly enabled.
+The server advertises 81 named MCP tools. Each tool has its own input
+schema, including required fields, typed request bodies and confirmation
+rules. See the [API coverage table](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/api-coverage.md)
+for the 37 reads and policy previews, 44 gated writes and 12 exclusions.
 
 **30-second path:** set `TAILSCALE_API_KEY`, then run
 `npx -y @dinglebear/rtailscale devices --json` -> start loopback HTTP with
 `TAILSCALE_MCP_HOST=127.0.0.1 npx -y @dinglebear/rtailscale serve` -> call `tools/call`
-with `{"action":"devices"}`.
+with `{"name":"tailscale_list_tailnet_devices","arguments":{}}`.
 
-**Status:** operational RMCP upstream-client server. Write-capable for device
-authorization; destructive device deletion requires both server opt-in and
-caller confirmation. HTTP MCP supports loopback dev mode, static bearer tokens,
+**Status:** operational RMCP upstream-client server. Named mutations require
+server opt-in and caller confirmation. HTTP MCP supports loopback dev mode, static bearer tokens,
 and Google OAuth through `lab-auth`.
 
 **Not for:** replacing the Tailscale admin console, bypassing Tailscale account
@@ -54,7 +53,7 @@ API keys through MCP tool arguments.
 | Binary / CLI | `rtailscale` |
 | npm package | `@dinglebear/rtailscale` |
 | npm binary aliases | `tailscale-rmcp`, `rtailscale` |
-| MCP tool | `tailscale` |
+| MCP tools | `tailscale_*` |
 | Config home | `~/.tailscale-mcp` on hosts, `/data` in containers |
 | Env prefixes | `TAILSCALE_*`, `TAILSCALE_MCP_*`, `TAILSCALE_RMCP_*` for npm launcher controls |
 
@@ -81,10 +80,10 @@ The repo, crate, and npm package use the RMCP family name. The shipped binary is
 | Path | Command | Best for | Notes |
 |---|---|---|---|
 | npm / npx | `npx -y @dinglebear/rtailscale --help` | Local MCP clients and quick trials. | Downloads the matching `rtailscale` binary from GitHub Releases. |
-| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `rtailscale` for the current Linux host. |
+| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `rtailscale` for the current Linux x64, Apple Silicon macOS, or Windows x64 host. |
 | Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40040`. |
 | Build from source | `cargo build --release` | Development and audits. | Produces `target/release/rtailscale`. |
-| Plugin | `claude plugin install plugins/tailscale` | Claude Code local plugin setup from this checkout. | Ships the skill, `.mcp.json`, and a bundled binary. No hooks — run `rtailscale setup check` yourself if you want the environment verified. |
+| Plugin | `claude plugin install plugins/tailscale` | Claude Code and Codex plugin manifests from this checkout. | Both start `rtailscale mcp` from PATH and ship the skill. No hooks; see [setup guide](docs/SETUP.md). |
 
 ### npm / npx
 
@@ -115,7 +114,7 @@ cargo build --release
 ./target/release/rtailscale --help
 ```
 
-Minimum supported Rust version: 1.86.
+Minimum supported Rust version: 1.99.1 (RMCP 3.17.1, reqwest 0.13, JSON Schema 0.68).
 
 ## Quickstart
 
@@ -159,7 +158,7 @@ curl -sf http://127.0.0.1:40040/health
 curl -s -X POST http://127.0.0.1:40040/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tailscale","arguments":{"action":"devices"}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tailscale_list_tailnet_devices","arguments":{}}}'
 ```
 
 ## Client Configuration
@@ -238,8 +237,32 @@ as action arguments.
 
 ## MCP Tool Reference
 
-One MCP tool is exposed: `tailscale`. Pass the required `action` argument to
-select the operation.
+Call a tool by name. No `action` argument is needed. Examples:
+
+```json
+{"name":"tailscale_get_device","arguments":{"deviceId":"n1234abc","fields":"all"}}
+```
+
+```json
+{"name":"tailscale_list_users","arguments":{"role":"member"}}
+```
+
+For inputs, use `tools/list` or the `tailscale://schema/mcp-tool` resource.
+Path IDs and query parameters are top-level fields. Use `body` for JSON request
+content. The configured tailnet is fixed. Policy writes require `ifMatch`
+from the `etag` returned by `tailscale_get_policy_file`. Use JSON, not HuJSON.
+Invite creation requires email; invite links and webhook secrets are filtered.
+
+**Upgrade note:** `TAILSCALE_ALLOW_DESTRUCTIVE=true` now enables all named
+mutations. Review existing deployments before upgrading. Every named write
+also requires `confirm: true` and, in scoped HTTP mode, `tailscale:admin`.
+Check the upstream permissions of the configured API key separately.
+Read operations and policy previews use `tailscale:read`.
+
+### Legacy calls
+
+Existing clients may still call `tailscale` directly with the following
+actions and original gates. It is no longer advertised in `tools/list`.
 
 ### Read Actions
 
@@ -267,13 +290,15 @@ select the operation.
 | `delete_device` | Permanently remove a device. | `id`, `confirm=true` | none |
 
 Device IDs may be stable node IDs such as `n1234abc` or legacy numeric device
-IDs. Use `action=devices` first to discover IDs.
+IDs. Discover IDs through the read-only device list first.
 
 ## CLI Reference
 
-The binary calls the same service layer as the MCP tool:
+The CLI and named tools call the same service layer:
 
 ```bash
+rtailscale api tailscale_get_dns_configuration '{}'
+rtailscale api tailscale_get_device '{"deviceId":"n1234abc"}'
 rtailscale devices [--json]
 rtailscale device <id> [--json]
 rtailscale routes <device-id> [--json]
@@ -303,7 +328,7 @@ read `/data/.env`. Process environment overrides both.
 |---|---|---|
 | `TAILSCALE_API_KEY` | unset | Tailscale API key. |
 | `TAILSCALE_TAILNET` | `-` | Tailnet: org domain or `-` for personal. |
-| `TAILSCALE_ALLOW_DESTRUCTIVE` | `false` | Enable `delete_device` server-side. |
+| `TAILSCALE_ALLOW_DESTRUCTIVE` | `false` | Enable named mutations and legacy device deletion. |
 | `TAILSCALE_MCP_HOST` | `0.0.0.0` | HTTP bind host. |
 | `TAILSCALE_MCP_PORT` | `40040` | HTTP bind port. |
 | `TAILSCALE_MCP_SERVER_NAME` | `tailscale-rmcp` | Advertised MCP server name. |
@@ -373,7 +398,7 @@ CLI shim         (src/cli.rs)        argv -> service -> stdout
 - Docker/OCI metadata uses `ghcr.io/dinglebear-ai/rtailscale:<version>` (see
   `docker-compose.prod.yml`). The image path still uses the pre-transfer owner
   namespace even though the repo now lives at `dinglebear-ai/rtailscale`.
-- `plugins/tailscale/.mcp.json` must launch `npx -y @dinglebear/rtailscale mcp` so
+- `plugins/tailscale/.mcp.json` must launch `rtailscale mcp` so
   stdio clients start the MCP transport rather than the HTTP server.
 - `plugins/tailscale/` ships no Claude Code hooks; `scripts/validate-plugin-layout.sh`
   fails if a `hooks/` directory reappears.

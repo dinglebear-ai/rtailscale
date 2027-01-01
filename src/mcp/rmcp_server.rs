@@ -8,7 +8,7 @@ use rmcp::{
         GetPromptRequestParams, GetPromptResponse, Implementation, ListPromptsResult,
         ListResourcesResult, ListToolsResult, MetaObject, PaginatedRequestParams,
         ReadResourceRequestParams, ReadResourceResponse, ReadResourceResult, Resource,
-        ResourceContents, ServerCapabilities, ServerInfo, Tool, ToolAnnotations,
+        ResourceContents, ServerCapabilities, ServerConfig, Tool, ToolAnnotations,
     },
     service::RequestContext,
     transport::streamable_http_server::{
@@ -80,8 +80,13 @@ impl ServerHandler for TailscaleRmcpServer {
             .unwrap_or("")
             .to_owned();
 
+        let action = if tool_name == "tailscale" {
+            action
+        } else {
+            tool_name.clone()
+        };
         let auth = require_auth_context(&self.state, &context)?;
-        if let (Some(auth), Some(required_scope)) = (auth, required_scope_for(&action)) {
+        if let (Some(auth), Some(required_scope)) = (auth, tool_scope(&tool_name, &action)) {
             check_scope(auth, required_scope, &action)?;
         }
 
@@ -183,8 +188,8 @@ impl ServerHandler for TailscaleRmcpServer {
 
     // ── server info ───────────────────────────────────────────────────────────
 
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(
             ServerCapabilities::builder()
                 .enable_tools()
                 .enable_resources()
@@ -202,10 +207,7 @@ impl ServerHandler for TailscaleRmcpServer {
             .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
         )
         .with_instructions(
-            "Use the tailscale tool to inspect and manage a Tailscale tailnet. \
-             Read actions include devices, device, device_routes, keys, acl, dns, and users. \
-             Mutating actions require write scope, and delete_device also requires confirm=true \
-             plus server-side destructive actions to be enabled.",
+            "Use named tailscale_* tools. Mutations require tailscale:admin in scoped mode, server-side TAILSCALE_ALLOW_DESTRUCTIVE and confirm=true.",
         )
     }
 }
@@ -478,6 +480,17 @@ fn check_scope(auth: &AuthContext, required_scope: &str, action: &str) -> Result
     ))
 }
 
+fn tool_scope(tool: &str, action: &str) -> Option<&'static str> {
+    if tool == "tailscale" {
+        return required_scope_for(action);
+    }
+    match crate::catalog::find(tool) {
+        Some(op) if !op.write => Some(READ_SCOPE),
+        Some(_) => Some("tailscale:admin"),
+        None => Some(DENY_SCOPE),
+    }
+}
+
 fn required_scope_for(action: &str) -> Option<&'static str> {
     if action == "help" {
         None
@@ -493,7 +506,10 @@ fn required_scope_for(action: &str) -> Option<&'static str> {
 
 fn is_validation_error(error: &anyhow::Error) -> bool {
     let msg = error.to_string();
-    msg.contains("is required") || msg.contains("unknown tailscale action")
+    msg.contains("is required")
+        || msg.contains("unknown tailscale action")
+        || msg.starts_with("invalid arguments")
+        || msg.starts_with("invalid resource identifier")
 }
 
 // ── allowed hosts / origins ──────────────────────────────────────────────────
@@ -634,7 +650,7 @@ mod tests {
         let tools = rmcp_tool_definitions().expect("tool definitions should parse");
         let tool = tools
             .iter()
-            .find(|tool| tool.name == "tailscale")
+            .find(|tool| tool.name == "tailscale_list_tailnet_devices")
             .expect("tailscale tool should be advertised");
         assert!(tool.icons.as_ref().is_some_and(|icons| !icons.is_empty()));
         assert!(
@@ -756,3 +772,7 @@ mod tests {
         assert_eq!(structured["error"]["action"], "devices");
     }
 }
+
+#[cfg(test)]
+#[path = "scope_tests.rs"]
+mod scope_tests;

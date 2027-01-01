@@ -16,7 +16,7 @@ codex_manifest="${plugin_root}/.codex-plugin/plugin.json"
 mcp_json="${plugin_root}/.mcp.json"
 skills_dir="${plugin_root}/skills"
 
-for file in "${claude_manifest}" "${codex_manifest}" "${mcp_json}"; do
+for file in "${claude_manifest}" "${codex_manifest}" "${mcp_json}" "${plugin_root}/plugin.json" "${plugin_root}/mcp.json"; do
   [[ -f "${file}" ]] || { echo "MISSING: ${file}"; exit 1; }
   jq empty "${file}"
 done
@@ -29,7 +29,11 @@ for file in "${claude_manifest}" "${codex_manifest}"; do
 done
 
 jq -er '.mcpServers | type == "object" and length > 0' "${mcp_json}" >/dev/null
-jq -er '.mcpServers.tailscale.command == "npx" and .mcpServers.tailscale.args == ["-y", "@dinglebear/rtailscale", "mcp"]' "${mcp_json}" >/dev/null
+jq -er '.mcpServers.tailscale.command == "rtailscale" and .mcpServers.tailscale.args == ["mcp"]' "${mcp_json}" >/dev/null
+
+jq -e '.mcpServers == "./.mcp.json"' "${claude_manifest}" >/dev/null
+jq -e '.mcpServers == "./mcp.json"' "${codex_manifest}" >/dev/null
+jq -e '.mcpServers.tailscale.type == "stdio" and .mcpServers.tailscale.command == "rtailscale" and .mcpServers.tailscale.args == ["mcp"] and (.mcpServers.tailscale | has("env") | not)' "${plugin_root}/mcp.json" >/dev/null
 
 # Claude Code plugin hooks are intentionally not shipped. Setup remains available
 # as an explicit CLI command (`rtailscale setup check|repair|plugin-hook`).

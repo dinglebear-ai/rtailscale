@@ -10,7 +10,7 @@ pub(super) async fn execute_tool(
 ) -> anyhow::Result<Value> {
     match name {
         "tailscale" => dispatch(state, args).await,
-        _ => Err(anyhow::anyhow!("unknown tool: {name}")),
+        _ => state.service.operation(name, args).await,
     }
 }
 

@@ -13,6 +13,19 @@ not shadow the official Tailscale CLI.
 All commands currently print JSON. `--json` and `-j` are accepted for parity
 with the RMCP family.
 
+## Named API commands
+
+Use `rtailscale api <tool-name> <json-arguments>` for all 81 supported
+operations. See the [catalog](api-coverage.md) and use its documented inputs.
+Example read-only operation:
+
+```bash
+rtailscale api tailscale_list_tailnet_devices '{}'
+```
+
+Named writes require the server mutation opt-in and explicit confirmation.
+The shortcuts below remain available for legacy automation.
+
 ## Read commands
 
 ```bash
@@ -56,7 +69,7 @@ rtailscale setup plugin-hook [--no-repair] [--json]
 
 ## MCP parity
 
-| CLI command | MCP call |
+| Legacy CLI shortcut | Unlisted legacy MCP call |
 |---|---|
 | `rtailscale devices` | `tailscale(action="devices")` |
 | `rtailscale device <id>` | `tailscale(action="device", id="<id>")` |

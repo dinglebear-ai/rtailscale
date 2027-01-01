@@ -5,7 +5,7 @@ Rust RMCP server and `rtailscale` CLI for the Tailscale REST API.
 
 The source tree is the final authority for behavior. These docs should mirror:
 
-- one MCP tool named `tailscale`
+- [81 named MCP tools](api-coverage.md) with individual JSON schemas
 - the `rtailscale` binary and npm launcher `tailscale-rmcp`
 - MCP Streamable HTTP on port `40040`
 - local stdio MCP via `rtailscale mcp`
@@ -32,7 +32,7 @@ The source tree is the final authority for behavior. These docs should mirror:
 |---|---|
 | [mcp/CONNECT.md](mcp/CONNECT.md) | Client connection examples. |
 | [mcp/TRANSPORT.md](mcp/TRANSPORT.md) | Stdio and Streamable HTTP transport notes. |
-| [mcp/TOOLS.md](mcp/TOOLS.md) | The action-dispatched tool surface. |
+| [mcp/TOOLS.md](mcp/TOOLS.md) | The named tool catalog and legacy dispatcher. |
 | [mcp/SCHEMA.md](mcp/SCHEMA.md) | Input/output schema and metadata. |
 | [mcp/RESOURCES.md](mcp/RESOURCES.md) | MCP resource list/read behavior. |
 | [mcp/AUTH.md](mcp/AUTH.md) | HTTP MCP auth policy. |

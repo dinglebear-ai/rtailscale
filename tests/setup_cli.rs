@@ -24,6 +24,8 @@ fn setup_plugin_hook_no_repair_json_contract() {
 
     let output = Command::new(tailscale_bin())
         .args(["--json", "setup", "plugin-hook", "--no-repair"])
+        .env_clear()
+        .env("HOME", home.path())
         .env("TAILSCALE_MCP_HOME", home.path().join(".tailscale-test"))
         .env("PATH", bin_dir.path())
         .output()
@@ -52,6 +54,10 @@ fn setup_plugin_hook_no_repair_json_contract() {
             .any(|value| value == "env_file")
     );
     assert!(!home.path().join(".tailscale-test").exists());
+    assert!(
+        !home.path().join(".local").exists(),
+        "--no-repair must not install into the home directory"
+    );
 }
 
 /// `setup plugin-hook` is an explicit CLI command (the plugin ships no Claude
@@ -74,13 +80,18 @@ fn plugin_hook_maps_plugin_options_into_env() {
 
     let output = Command::new(tailscale_bin())
         .args(["--json", "setup", "plugin-hook", "--no-repair"])
-        .env_remove("TAILSCALE_MCP_PORT")
+        .env_clear()
+        .env("HOME", data.path())
         .env("PATH", bin_dir.path())
         .env("TAILSCALE_MCP_HOME", &appdata)
         .env("CLAUDE_PLUGIN_OPTION_MCP_PORT", port.to_string())
         .output()
         .unwrap();
 
+    assert!(
+        !data.path().join(".local").exists(),
+        "--no-repair must not install into the home directory"
+    );
     let payload: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
 
     // appdata_dir resolves to CLAUDE_PLUGIN_DATA (mapped to TAILSCALE_MCP_HOME).

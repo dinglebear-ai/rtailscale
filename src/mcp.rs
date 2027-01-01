@@ -98,7 +98,7 @@ pub mod testing {
     };
 
     fn stub_service() -> TailscaleService {
-        let client = TailscaleClient::new(&TailscaleConfig {
+        let client = TailscaleClient::offline_stub(&TailscaleConfig {
             api_key: "test".into(),
             tailnet: "-".into(),
             allow_destructive: false,
@@ -108,7 +108,7 @@ pub mod testing {
     }
 
     fn stub_service_destructive() -> TailscaleService {
-        let client = TailscaleClient::new(&TailscaleConfig {
+        let client = TailscaleClient::offline_stub(&TailscaleConfig {
             api_key: "test".into(),
             tailnet: "-".into(),
             allow_destructive: true,

@@ -6,7 +6,12 @@ updated: 2026-07-30
 
 # Tool Schema
 
-The `tailscale` tool has one required input field:
+Each [named tool](../api-coverage.md) has its own closed input schema.
+`tailscale_get_device` takes `deviceId` and optional `fields`; for example,
+`{"deviceId":"n1234abc","fields":"all"}`. `tailscale_set_device_name`
+requires `deviceId`, `body` with a string `name`, and `confirm: true`.
+
+The unlisted, legacy `tailscale` tool has one required input field:
 
 ```json
 {

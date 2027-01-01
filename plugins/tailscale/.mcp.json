@@ -1,8 +1,10 @@
 {
   "mcpServers": {
     "tailscale": {
-      "command": "npx",
-      "args": ["-y", "@dinglebear/rtailscale", "mcp"],
+      "command": "rtailscale",
+      "args": [
+        "mcp"
+      ],
       "env": {
         "TAILSCALE_API_KEY": "${user_config.tailscale_api_key}",
         "TAILSCALE_TAILNET": "${user_config.tailscale_tailnet}",
@@ -14,7 +16,8 @@
         "TAILSCALE_MCP_GOOGLE_CLIENT_ID": "${user_config.google_client_id}",
         "TAILSCALE_MCP_GOOGLE_CLIENT_SECRET": "${user_config.google_client_secret}",
         "TAILSCALE_MCP_AUTH_ADMIN_EMAIL": "${user_config.auth_admin_email}"
-      }
+      },
+      "type": "stdio"
     }
   }
 }

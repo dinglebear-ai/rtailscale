@@ -22,8 +22,17 @@ pub struct TailscaleClient {
 }
 
 impl TailscaleClient {
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn offline_stub(config: &TailscaleConfig) -> Result<Self> {
+        let mut stub = Self::new(config)?;
+        stub.base_url = "http://127.0.0.1:0/api/v2".into();
+        Ok(stub)
+    }
+
     pub fn new(config: &TailscaleConfig) -> Result<Self> {
+        crate::catalog::check_segment(&config.tailnet)?;
         let client = Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
             .timeout(TIMEOUT)
             .build()
             .context("failed to build reqwest client")?;
@@ -82,20 +91,78 @@ impl TailscaleClient {
         };
 
         let status = resp.status();
-        let text = resp
-            .text()
-            .await
-            .with_context(|| format!("reading body from {url}"))?;
-
         if !status.is_success() {
             self.counters.inc_upstream_errors();
-            let err = map_api_error(status, &text, &self.tailnet, not_found_message);
-            tracing::warn!(url = %url, status = %status, "upstream API error");
-            return Err(err);
+            return Err(map_api_error(status, "", &self.tailnet, not_found_message));
         }
+        let bytes = bounded_body(resp).await?;
+        let mut payload: Value =
+            serde_json::from_slice(&bytes).context("invalid Tailscale JSON")?;
+        let op = if url.ends_with("/acl") {
+            "policy_file"
+        } else if url.contains("/dns/") {
+            "dns"
+        } else {
+            ""
+        };
+        crate::catalog::sanitize(op, &mut payload);
+        Ok(payload)
+    }
 
-        tracing::debug!(url = %url, "upstream GET ok");
-        serde_json::from_str(&text).with_context(|| format!("parsing JSON from {url}: {text}"))
+    pub(crate) async fn execute(
+        &self,
+        op: &crate::catalog::Operation,
+        args: &Value,
+    ) -> Result<Value> {
+        let url = op.url(&self.base_url, &self.tailnet, args)?;
+        let mut req = self
+            .auth(self.client.request(op.method.parse()?, url))
+            .header("Accept", "application/json");
+        if let Some(body) = args.get("body") {
+            req = req.json(body);
+        }
+        if let Some(etag) = args["ifMatch"].as_str() {
+            req = req.header("If-Match", etag);
+        }
+        self.counters.inc_upstream();
+        let result = self.send_operation(op, req).await;
+        if result.is_err() {
+            self.counters.inc_upstream_errors();
+        }
+        result
+    }
+
+    async fn send_operation(
+        &self,
+        op: &crate::catalog::Operation,
+        req: RequestBuilder,
+    ) -> Result<Value> {
+        let resp = req.send().await.map_err(reqwest::Error::without_url)?;
+        let status = resp.status();
+        if !status.is_success() {
+            // Upstream errors can echo submitted configuration. Never forward them.
+            return Err(map_api_error(
+                status,
+                "",
+                &self.tailnet,
+                "Tailscale resource not found",
+            ));
+        }
+        let etag = resp
+            .headers()
+            .get("etag")
+            .and_then(|v| v.to_str().ok())
+            .map(String::from);
+        let data = bounded_body(resp).await?;
+        if data.iter().all(u8::is_ascii_whitespace) {
+            return Ok(serde_json::json!({"status": status.as_u16()}));
+        }
+        let mut payload: Value = serde_json::from_slice(&data).context("invalid Tailscale JSON")?;
+        crate::catalog::sanitize(&op.name, &mut payload);
+        if op.name == "tailscale_get_policy_file" {
+            return Ok(serde_json::json!({"policy": payload, "etag": etag}));
+        }
+        Ok(payload)
     }
 
     // ── read endpoints ────────────────────────────────────────────────────────
@@ -110,6 +177,7 @@ impl TailscaleClient {
 
     /// Get a single device by its stable node ID or legacy device ID.
     pub async fn device(&self, device_id: &str) -> Result<Value> {
+        crate::catalog::check_segment(device_id)?;
         let span = tracing::info_span!("upstream.device", device_id = %device_id);
         let _guard = span.enter();
         self.get_json(&self.device_url(device_id, ""), "Device not found")
@@ -118,6 +186,7 @@ impl TailscaleClient {
 
     /// Get the subnet routes configured for a device.
     pub async fn device_routes(&self, device_id: &str) -> Result<Value> {
+        crate::catalog::check_segment(device_id)?;
         let span = tracing::info_span!("upstream.device_routes", device_id = %device_id);
         let _guard = span.enter();
         self.get_json(&self.device_url(device_id, "routes"), "Device not found")
@@ -211,6 +280,7 @@ impl TailscaleClient {
 
     /// Authorize a device (approve it for the tailnet).
     pub async fn authorize_device(&self, device_id: &str) -> Result<Value> {
+        crate::catalog::check_segment(device_id)?;
         let span = tracing::info_span!("upstream.authorize_device", device_id = %device_id);
         let _guard = span.enter();
         self.counters.inc_upstream();
@@ -250,6 +320,7 @@ impl TailscaleClient {
 
     /// Remove a device from the tailnet (destructive).
     pub async fn delete_device(&self, device_id: &str) -> Result<Value> {
+        crate::catalog::check_segment(device_id)?;
         let span = tracing::info_span!("upstream.delete_device", device_id = %device_id);
         let _guard = span.enter();
         self.counters.inc_upstream();
@@ -278,6 +349,23 @@ impl TailscaleClient {
 
         Ok(serde_json::json!({ "ok": true, "device_id": device_id, "action": "deleted" }))
     }
+}
+
+async fn bounded_body(mut resp: reqwest::Response) -> Result<Vec<u8>> {
+    const MAX_BYTES: usize = 16 * 1024 * 1024;
+    anyhow::ensure!(
+        resp.content_length().is_none_or(|n| n <= MAX_BYTES as u64),
+        "Tailscale response exceeds 16 MiB; narrow your request"
+    );
+    let mut data = Vec::new();
+    while let Some(chunk) = resp.chunk().await.map_err(reqwest::Error::without_url)? {
+        anyhow::ensure!(
+            data.len() + chunk.len() <= MAX_BYTES,
+            "Tailscale response exceeds 16 MiB; narrow your request"
+        );
+        data.extend_from_slice(&chunk);
+    }
+    Ok(data)
 }
 
 // ── HTTP status → informative error ──────────────────────────────────────────
@@ -394,3 +482,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "tailscale_tests.rs"]
+mod operation_tests;

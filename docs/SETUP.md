@@ -43,6 +43,19 @@ npx -y @dinglebear/rtailscale users --json
 
 The npm package launches the Rust binary `rtailscale`.
 
+## Plugins for Claude Code and Codex
+
+The checkout contains native Claude Code and Codex compatibility manifests and
+portable Agent Plugins metadata under `plugins/tailscale/`. Both launch the local `rtailscale mcp` binary from PATH in stdio mode.
+Published targets include Linux x64, Windows x64, and Apple Silicon macOS. Ensure the executable is available on PATH. Claude Code can supply the API key from its
+plugin configuration; Codex and portable clients use the credential file above
+or the user's process environment. The plugin does not deploy an HTTP service or
+run install hooks. The read-only `setup plugin-hook --no-repair` does not install
+or modify a runtime binary.
+
+The plugin layout and local MCP handshake can be tested without using a real
+Tailscale API key with `cargo test --locked --test plugin_contract`.
+
 ## 4. Run stdio MCP
 
 Use stdio for local child-process MCP clients:
@@ -58,7 +71,7 @@ Claude Code example:
   "mcpServers": {
     "tailscale": {
       "command": "npx",
-      "args": ["-y", "tailscale-rmcp", "mcp"],
+      "args": ["-y", "@dinglebear/rtailscale", "mcp"],
       "env": {
         "TAILSCALE_API_KEY": "tskey-api-...",
         "TAILSCALE_TAILNET": "-"

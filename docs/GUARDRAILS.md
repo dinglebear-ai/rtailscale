@@ -15,6 +15,11 @@ updated: 2026-07-30
 
 ## Destructive actions
 
+All named writes require `TAILSCALE_ALLOW_DESTRUCTIVE=true` plus `confirm=true`
+and, in scoped mode, `tailscale:admin`. Existing deployments should check
+that flag before upgrading. Legacy action rules below remain unchanged.
+
+
 `delete_device` requires two independent signals:
 
 1. Server opt-in with `TAILSCALE_ALLOW_DESTRUCTIVE=true`.
@@ -60,8 +65,7 @@ Tool errors return:
 }
 ```
 
-Tailscale API errors preserve status, stable code, message, hint when known, and
-diagnostic upstream body when available.
+Tailscale API errors preserve status, stable code, message and hint when known. Named tool errors and legacy reads omit raw upstream bodies. Read responses are bounded. Tailnet path parameters use server configuration; provider-scoped credentials determine access to resource-ID endpoints. Use one credential restricted to the intended tailnet; this server is not a tenant isolation boundary.
 
 ## MCP metadata
 
@@ -70,7 +74,7 @@ The server advertises:
 - `serverInfo.name = tailscale-rmcp`
 - `serverInfo.title = Tailscale RMCP`
 - server icons
-- one tool named `tailscale`
+- [named MCP tools](api-coverage.md) with explicit schemas
 - tool `outputSchema`
 - tool `execution.taskSupport = forbidden`
 - tool, resource, and prompt `_meta` under `ai.dinglebear/rtailscale`

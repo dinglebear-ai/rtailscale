@@ -238,7 +238,7 @@ fn plugin_hook_report(no_repair: bool) -> Result<PluginHookReport> {
     apply_plugin_options();
     // Keep the user's terminal copy in ~/.local/bin fresh each session so it
     // survives `/plugin update`. Best-effort: never fail the hook over it.
-    if let Err(e) = install_self() {
+    if !no_repair && let Err(e) = install_self() {
         eprintln!("{BINARY_NAME} setup plugin-hook: self-install skipped: {e}");
     }
     let check = check_report();
