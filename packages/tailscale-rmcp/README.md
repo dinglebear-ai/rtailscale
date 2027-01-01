@@ -395,9 +395,12 @@ CLI shim         (src/cli.rs)        argv -> service -> stdout
 - GitHub Releases publish the `rtailscale` binary consumed by the npm launcher.
 - The npm package name is `@dinglebear/rtailscale`; binary aliases are
   `tailscale-rmcp` and `rtailscale`.
-- Docker/OCI metadata uses `ghcr.io/dinglebear-ai/rtailscale:<version>` (see
-  `docker-compose.prod.yml`). The image path still uses the pre-transfer owner
-  namespace even though the repo now lives at `dinglebear-ai/rtailscale`.
+- Container releases publish scanned Linux amd64 images to
+  `ghcr.io/dinglebear-ai/rtailscale:<version>` (see `docker-compose.prod.yml`).
+  The non-root image contains a statically linked musl binary and a dependency-free liveness probe in a
+  scratch runtime without a shell or package manager.
+  Release publication requires isolated runtime smoke, locked dependency audit,
+  and vulnerability/secret scanning before registry login and push.
 - `plugins/tailscale/.mcp.json` must launch `rtailscale mcp` so
   stdio clients start the MCP transport rather than the HTTP server.
 - `plugins/tailscale/` ships no Claude Code hooks; `scripts/validate-plugin-layout.sh`
@@ -448,12 +451,20 @@ Use loopback for local development:
 TAILSCALE_MCP_HOST=127.0.0.1 rtailscale serve
 ```
 
-Use Docker Compose for shared HTTP deployment:
+Use the published image for shared HTTP deployment, or build locally with
+`docker compose up -d`. Set credentials in an untracked `.env`:
 
 ```bash
 cp .env.example .env
-docker compose up -d
+install -d -m 700 "$HOME/.tailscale-mcp"
+TAILSCALE_IMAGE=ghcr.io/dinglebear-ai/rtailscale:0.2.0 docker compose -f docker-compose.prod.yml up -d
 ```
+
+The container runs as UID/GID 1000 from process start. Ensure the existing
+bind-mounted data directory and its configuration are accessible and writable
+to that identity before restarting. The image does not run as root or change
+host volume ownership. A named volume is also supported. Pin a version or
+registry digest instead of relying on the mutable `latest` tag.
 
 When binding to a non-loopback address, configure `TAILSCALE_MCP_TOKEN`,
 `TAILSCALE_MCP_AUTH_MODE=oauth`, or `TAILSCALE_NOAUTH=true` behind an
