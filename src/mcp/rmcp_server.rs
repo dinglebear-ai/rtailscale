@@ -203,7 +203,7 @@ impl ServerHandler for TailscaleRmcpServer {
             )
             .with_title("Tailscale RMCP")
             .with_description(env!("CARGO_PKG_DESCRIPTION"))
-            .with_icons(metadata::icons())
+            .with_icons(super::icons::server_icons())
             .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
         )
         .with_instructions(
@@ -249,7 +249,7 @@ fn schema_resource() -> Resource {
         .with_title("Tailscale Tool Schema")
         .with_description("JSON schema for the tailscale MCP tool and its action-based parameters")
         .with_mime_type("application/json")
-        .with_icons(metadata::icons())
+        .with_icons(super::icons::server_icons())
         .with_meta(resource_meta());
     if let Some(size) = size {
         resource = resource.with_size(size);

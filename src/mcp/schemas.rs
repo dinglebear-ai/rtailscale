@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::metadata;
+use super::{icons, metadata};
 
 pub(super) fn tool_definitions() -> Vec<Value> {
     crate::catalog::operations().iter().map(|op| {
@@ -8,7 +8,7 @@ pub(super) fn tool_definitions() -> Vec<Value> {
         json!({
         "name": op.name, "title": op.summary,
         "description": format!("{}.{}", op.summary.trim_end_matches('.'), note),
-        "icons": metadata::icons_json(),
+        "icons": icons::tool_icons(&op.name),
         "inputSchema": op.schema,
         "outputSchema": {
             "type": "object",
