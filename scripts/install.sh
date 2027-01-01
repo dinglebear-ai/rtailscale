@@ -40,6 +40,9 @@ target_asset() {
     linux:x86_64|linux:amd64)
       printf '%s-x86_64.tar.gz' "${BINARY_NAME}"
       ;;
+    darwin:arm64|darwin:aarch64)
+      printf '%s-macos-arm64.tar.gz' "${BINARY_NAME}"
+      ;;
     mingw*:x86_64|msys*:x86_64|cygwin*:x86_64)
       printf '%s-windows-x86_64.tar.gz' "${BINARY_NAME}"
       ;;
@@ -78,11 +81,29 @@ fi
 printf 'Downloading %s
 ' "${url}" >&2
 curl -fsSL "${url}" -o "${tmpdir}/${asset}"
+curl -fsSL "${url}.sha256" -o "${tmpdir}/${asset}.sha256"
+expected="$(awk 'NR == 1 { print $1 }' "${tmpdir}/${asset}.sha256")"
+if command -v sha256sum >/dev/null 2>&1; then
+  actual="$(sha256sum "${tmpdir}/${asset}" | awk '{ print $1 }')"
+else
+  need shasum
+  actual="$(shasum -a 256 "${tmpdir}/${asset}" | awk '{ print $1 }')"
+fi
+if [[ ! "$expected" =~ ^[a-fA-F0-9]{64}$ || "$actual" != "$expected" ]]; then
+  printf 'error: release archive checksum mismatch\n' >&2
+  exit 1
+fi
 tar -xzf "${tmpdir}/${asset}" -C "${tmpdir}"
 
 binary="${tmpdir}/${BINARY_NAME}"
 if [[ ! -f "${binary}" && -f "${tmpdir}/${BINARY_NAME}.exe" ]]; then
   binary="${tmpdir}/${BINARY_NAME}.exe"
+fi
+# Older release archives used a platform-suffixed payload.
+if [[ ! -f "${binary}" ]]; then
+  for legacy in "${tmpdir}/${BINARY_NAME}-linux-x86_64" "${tmpdir}/${BINARY_NAME}-windows-x86_64.exe"; do
+    if [[ -f "$legacy" ]]; then binary="$legacy"; break; fi
+  done
 fi
 if [[ ! -f "${binary}" ]]; then
   printf 'error: archive did not contain %s binary

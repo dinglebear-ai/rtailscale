@@ -80,7 +80,7 @@ The repo, crate, and npm package use the RMCP family name. The shipped binary is
 | Path | Command | Best for | Notes |
 |---|---|---|---|
 | npm / npx | `npx -y @dinglebear/rtailscale --help` | Local MCP clients and quick trials. | Downloads the matching `rtailscale` binary from GitHub Releases. |
-| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `rtailscale` for the current Linux host. |
+| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `rtailscale` for the current Linux x64, Apple Silicon macOS, or Windows x64 host. |
 | Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40040`. |
 | Build from source | `cargo build --release` | Development and audits. | Produces `target/release/rtailscale`. |
 | Plugin | `claude plugin install plugins/tailscale` | Claude Code and Codex plugin manifests from this checkout. | Both start `rtailscale mcp` from PATH and ship the skill. No hooks; see [setup guide](docs/SETUP.md). |

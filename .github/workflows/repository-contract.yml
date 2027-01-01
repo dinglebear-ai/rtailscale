@@ -19,6 +19,7 @@ jobs:
     uses: dinglebear-ai/workflows/.github/workflows/fleet-contract.yml@453c5def1705d1abc0c78130488ad986c5c8c9a3 # fleet-2026-07-31
     with:
       profile: rust
+      allow-arm64: true
       implementation-ref: 453c5def1705d1abc0c78130488ad986c5c8c9a3
     secrets: inherit
 

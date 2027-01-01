@@ -16,6 +16,7 @@ test("maps supported platforms to release assets", () => {
     asset: "rtailscale-x86_64.tar.gz",
     binary: "rtailscale",
   });
+  assert.deepEqual(targetFor("darwin", "arm64"), {asset:"rtailscale-macos-arm64.tar.gz", binary:"rtailscale"});
   assert.deepEqual(targetFor("win32", "x64"), {
     asset: "rtailscale-windows-x86_64.tar.gz",
     binary: "rtailscale.exe",
