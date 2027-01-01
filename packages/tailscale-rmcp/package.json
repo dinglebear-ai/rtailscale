@@ -1,6 +1,6 @@
 {
   "name": "@dinglebear/rtailscale",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "license": "AGPL-3.0-only",
   "description": "Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.",
   "homepage": "https://rtailscale.dinglebear.ai",
@@ -55,7 +55,7 @@
     "http-server"
   ],
   "mcpName": "ai.dinglebear/rtailscale",
-  "binaryVersion": "0.1.4",
+  "binaryVersion": "0.2.0",
   "author": {
     "name": "dinglebear.ai",
     "url": "https://dinglebear.ai"

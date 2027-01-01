@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0](https://github.com/dinglebear-ai/rtailscale/compare/v0.1.4...v0.2.0) (2027-01-01)
+
 ### Added
 
 - Native Claude Code/Codex and portable plugin manifests with tested local stdio discovery.
-- Named MCP and CLI API operations from the reviewed Tailscale REST v2 catalog, with validated arguments and explicit write confirmation.
+- Native Apple Silicon archive and npm/shell installer support, including checksum validation.
+- 81 named MCP and CLI API operations from the reviewed Tailscale REST v2 catalog, with validated arguments and explicit write confirmation; 12 console-only exclusions.
 
 ### Fixed
 
