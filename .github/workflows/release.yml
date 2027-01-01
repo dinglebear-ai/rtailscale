@@ -103,7 +103,7 @@ jobs:
           cargo build --release --locked --target aarch64-apple-darwin --bin rtailscale
           mkdir -p dist package
           cp target/aarch64-apple-darwin/release/rtailscale package/rtailscale
-          lipo -verify_arch arm64 package/rtailscale
+          lipo package/rtailscale -verify_arch arm64
           package/rtailscale --version
           cp package/rtailscale dist/rtailscale-macos-arm64
           COPYFILE_DISABLE=1 tar -C package -czf dist/rtailscale-macos-arm64.tar.gz rtailscale
