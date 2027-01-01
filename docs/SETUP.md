@@ -105,6 +105,14 @@ docker compose logs -f
 ```
 
 The container exposes MCP on port `40040` by default and uses `/data/.env`.
+Use `docker compose -f docker-compose.prod.yml up -d` with
+`TAILSCALE_IMAGE=ghcr.io/dinglebear-ai/rtailscale:0.2.0` for a pinned published
+Linux amd64 image instead of compiling locally. The image starts directly as
+UID/GID 1000, has no root startup or ownership repair, and reads configuration
+from its `/data` working directory. Prepare your existing volume permissions
+before starting it. Do not copy credentials into the image: use a mounted
+configuration directory or runtime environment variables. The scratch image
+contains no shell; use the application CLI or the dedicated health probe.
 
 ## 7. Plugin setup
 
