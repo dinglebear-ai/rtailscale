@@ -14,8 +14,43 @@ fn named_scopes_are_independent_of_caller_action() {
                 READ_SCOPE
             })
         );
-        assert_eq!(tool.annotations.unwrap().read_only_hint, Some(!op.write));
+        let annotations = tool.annotations.as_ref().unwrap();
+        assert_eq!(annotations.read_only_hint, Some(!op.write));
+        assert_eq!(annotations.destructive_hint, Some(op.write));
+        assert!(
+            tool.description
+                .as_ref()
+                .is_some_and(|d| !d.trim().is_empty())
+        );
+        assert_property_descriptions(&Value::Object((*tool.input_schema).clone()));
         assert_eq!(Value::Object((*tool.input_schema).clone()), op.schema);
     }
     assert_eq!(tool_scope("unknown", "help"), Some(DENY_SCOPE));
+}
+
+fn assert_property_descriptions(value: &Value) {
+    match value {
+        Value::Object(map) => {
+            if let Some(properties) = map.get("properties").and_then(Value::as_object) {
+                for (name, property) in properties {
+                    assert!(
+                        property
+                            .get("description")
+                            .and_then(Value::as_str)
+                            .is_some_and(|d| !d.trim().is_empty()),
+                        "Missing parameter description: {name}"
+                    );
+                }
+            }
+            for child in map.values() {
+                assert_property_descriptions(child);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                assert_property_descriptions(item);
+            }
+        }
+        _ => {}
+    }
 }

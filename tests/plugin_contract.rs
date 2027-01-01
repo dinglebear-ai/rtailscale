@@ -91,6 +91,25 @@ async fn plugin_stdio_serves_catalog_with_fixture_credentials() {
     let result: Value = serde_json::from_str(&result).unwrap();
     assert_eq!(result["id"], 1);
     assert!(result["result"]["capabilities"]["tools"].is_object());
+    let registry: Value = serde_json::from_str(include_str!("../server.json")).unwrap();
+    let info = &result["result"]["serverInfo"];
+    assert_eq!(info["title"], registry["title"]);
+    assert_eq!(info["description"], registry["description"]);
+    let instructions = result["result"]["instructions"].as_str().unwrap();
+    for expected in [
+        "tailscale_list_tailnet_devices",
+        "tailscale:read",
+        "tailscale:admin",
+        "confirm=true",
+        "TAILSCALE_ALLOW_DESTRUCTIVE",
+        "ifMatch",
+        "API credentials",
+    ] {
+        assert!(
+            instructions.contains(expected),
+            "Missing guidance: {expected}"
+        );
+    }
     stdin.write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n").await.unwrap();
     let result = tokio::time::timeout(Duration::from_secs(10), stdout.next_line())
         .await
