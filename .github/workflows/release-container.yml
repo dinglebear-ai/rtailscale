@@ -1,0 +1,165 @@
+name: Container release
+
+on:
+  release:
+    types: [published]
+  # Fixed, one-time recovery for the already-published 0.2.0 tag.
+  workflow_dispatch:
+
+concurrency:
+  group: container-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  attestations: write
+  id-token: write
+
+jobs:
+  build-scan-publish:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout reviewed build policy
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Checkout immutable release source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && '5dbc6fd5b49f6cf997532fc45a8c398bfecb9b44' || github.event.release.tag_name }}
+          path: release-source
+          persist-credentials: false
+      - name: Validate published tag and source
+        id: release
+        env:
+          TAG: ${{ github.event.release.tag_name || 'v0.2.0' }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          refs="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          sha="$(printf '%s\n' "$refs" | awk '$2 ~ /\^\{\}$/ {print $1}')"
+          if [[ -z "$sha" ]]; then sha="$(printf '%s\n' "$refs" | awk 'NR == 1 {print $1}')"; fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            test "$sha" = 5dbc6fd5b49f6cf997532fc45a8c398bfecb9b44
+          fi
+          test "$(git -C release-source rev-parse HEAD)" = "$sha"
+          relation="$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq .status)"
+          [[ "$relation" == ahead || "$relation" == identical ]]
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' release-source/Cargo.toml | head -1)"
+          test "$version" = "${TAG#v}"
+          printf 'sha=%s\nversion=%s\ntag=%s\n' "$sha" "$version" "$TAG" >> "$GITHUB_OUTPUT"
+      - name: Build candidate locally (no registry credentials)
+        id: build
+        env:
+          SOURCE_SHA: ${{ steps.release.outputs.sha }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 --build-arg BUILD_JOBS=2 \
+            --label "org.opencontainers.image.revision=$SOURCE_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            -f config/Dockerfile -t rtailscale-candidate:local release-source
+          printf 'id=%s\n' "$(docker image inspect --format '{{.Id}}' rtailscale-candidate:local)" >> "$GITHUB_OUTPUT"
+      - name: Smoke exact candidate
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: scripts/docker-smoke.sh rtailscale-candidate:local "$VERSION"
+      - name: Audit locked Rust dependencies before publication
+        uses: taiki-e/install-action@5bf6ce016fd2e72eefc647cbca1e4213f65955b8
+        with:
+          tool: cargo-audit@0.22.1
+      - name: Fail on dependency advisories
+        run: cargo audit --file release-source/Cargo.lock
+      - name: Scan local candidate (no exceptions)
+        uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8
+        with:
+          image-ref: rtailscale-candidate:local
+          version: v0.77.0
+          scanners: vuln
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          exit-code: '1'
+      - name: Scan local candidate for secrets (all severities)
+        uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8
+        with:
+          image-ref: rtailscale-candidate:local
+          version: v0.77.0
+          scanners: secret
+          format: table
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: '1'
+      - name: Login only after smoke and scans
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish exact tested candidate as a unique candidate tag
+        id: publish
+        env:
+          IMAGE: ghcr.io/dinglebear-ai/rtailscale
+          EXPECTED_ID: ${{ steps.build.outputs.id }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect --format '{{.Id}}' rtailscale-candidate:local)" = "$EXPECTED_ID"
+          # Only a confirmed missing manifest permits first publication.
+          if existing="$(docker manifest inspect "$IMAGE:$VERSION" 2>&1)"; then
+            echo "::error::Version tag already exists; refusing to replace it."
+            exit 1
+          elif ! [[ "$existing" =~ (manifest[[:space:]_-]unknown|no[[:space:]]such[[:space:]]manifest|manifest.*not[[:space:]]found) ]]; then
+            echo "::error::Could not establish absence of the version tag."
+            exit 1
+          fi
+          candidate="candidate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker tag "$EXPECTED_ID" "$IMAGE:$candidate"
+          docker push "$IMAGE:$candidate"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$candidate" | awk -v image="$IMAGE@" 'index($0,image)==1{print substr($0,length(image)+1); exit}')"
+
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          remote="$(docker buildx imagetools inspect "$IMAGE:$candidate" | awk '$1=="Digest:" && !seen {print $2; seen=1}')"
+          test "$remote" = "$digest"
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - name: Attest scanned image digest
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-name: ghcr.io/dinglebear-ai/rtailscale
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+      - name: Promote attested digest to release tag
+        env:
+          IMAGE: ghcr.io/dinglebear-ai/rtailscale
+          DIGEST: ${{ steps.publish.outputs.digest }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          if existing="$(docker manifest inspect "$IMAGE:$VERSION" 2>&1)"; then
+            echo "::error::Version tag already exists; refusing to replace it."
+            exit 1
+          elif ! [[ "$existing" =~ (manifest[[:space:]_-]unknown|no[[:space:]]such[[:space:]]manifest|manifest.*not[[:space:]]found) ]]; then
+            echo "::error::Could not establish absence of the version tag."
+            exit 1
+          fi
+          docker buildx imagetools create --prefer-index=false --tag "$IMAGE:$VERSION" "$IMAGE@$DIGEST"
+          remote="$(docker buildx imagetools inspect "$IMAGE:$VERSION" | awk '$1=="Digest:" && !seen {print $2; seen=1}')"
+          test "$remote" = "$DIGEST"
+          # A recovery of an older release must never roll latest backwards.
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" == "$TAG" ]]; then
+            docker buildx imagetools create --prefer-index=false --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
+            latest="$(docker buildx imagetools inspect "$IMAGE:latest" | awk '$1=="Digest:" && !seen {print $2; seen=1}')"
+            test "$latest" = "$DIGEST"
+          fi
+          printf 'Published %s:%s at %s\n' "$IMAGE" "$VERSION" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"

@@ -22,7 +22,7 @@ services:
     <<: *common-service
     # Service is named tailscale-mcp (not tailscale) to avoid conflicting with
     # the Tailscale daemon / tailscaled container that may run on the same host.
-    image: ghcr.io/dinglebear-ai/rtailscale:latest
+    image: ${TAILSCALE_IMAGE:-ghcr.io/dinglebear-ai/rtailscale:latest}
     container_name: rtailscale
     env_file:
       - path: .env
@@ -32,12 +32,10 @@ services:
       - "10.1.0.6:${TAILSCALE_MCP_PORT:-40040}:40040/tcp"
     volumes:
       - ${HOME}/.tailscale-mcp:/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:40040/health || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     deploy:
       resources:
         limits:

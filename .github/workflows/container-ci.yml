@@ -1,0 +1,50 @@
+name: Container CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'xtask/**'
+      - Cargo.toml
+      - Cargo.lock
+      - config/Dockerfile
+      - .dockerignore
+      - scripts/docker-smoke.sh
+      - scripts/check-container-contract.py
+      - .github/workflows/container-ci.yml
+      - .github/workflows/release-container.yml
+      - docker-compose*.yml
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'xtask/**'
+      - Cargo.toml
+      - Cargo.lock
+      - config/Dockerfile
+      - .dockerignore
+      - scripts/docker-smoke.sh
+      - scripts/check-container-contract.py
+      - .github/workflows/container-ci.yml
+      - .github/workflows/release-container.yml
+      - docker-compose*.yml
+
+permissions:
+  contents: read
+concurrency:
+  group: container-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  container-contract:
+    runs-on: ci-pool-ops
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify Docker release security and smoke contracts
+        run: |
+          bash -n scripts/docker-smoke.sh
+          python3 scripts/check-container-contract.py
