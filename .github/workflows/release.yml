@@ -3,15 +3,11 @@ name: Release
 on:
   release:
     types: [published]
+  # One-time recovery path for the already-published, immutable v0.2.0 tag.
   workflow_dispatch:
-    inputs:
-      release-tag:
-        description: Existing published release tag to rebuild, without moving the tag
-        required: true
-        type: string
 
 concurrency:
-  group: release-${{ github.event.release.tag_name || inputs.release-tag }}
+  group: release-${{ github.event.release.tag_name || 'v0.2.0' }}
   cancel-in-progress: false
 
 permissions:
@@ -31,8 +27,9 @@ jobs:
     steps:
       - id: version
         env:
-          TAG: ${{ github.event.release.tag_name || inputs.release-tag }}
+          TAG: ${{ github.event.release.tag_name || 'v0.2.0' }}
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]
@@ -41,6 +38,11 @@ jobs:
           sha="$(printf '%s\n' "$refs" | awk '$2 ~ /\^\{\}$/ {print $1}')"
           if [[ -z "$sha" ]]; then sha="$(printf '%s\n' "$refs" | awk 'NR == 1 {print $1}')"; fi
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            test "$sha" = 5dbc6fd5b49f6cf997532fc45a8c398bfecb9b44
+          fi
+          relation="$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq .status)"
+          [[ "$relation" == ahead || "$relation" == identical ]]
           printf 'value=%s\ntag=%s\nsha=%s\n' "${TAG#v}" "$TAG" "$sha" >> "$GITHUB_OUTPUT"
 
   build:
