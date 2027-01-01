@@ -3,7 +3,7 @@
   "name": "ai.dinglebear/rtailscale",
   "title": "Tailscale RMCP",
   "description": "Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -39,7 +39,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@dinglebear/rtailscale",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "packageArguments": [
         {
@@ -66,7 +66,7 @@
           "format": "string",
           "isRequired": false,
           "isSecret": false,
-          "placeholder": "v0.1.4"
+          "placeholder": "v0.2.0"
         },
         {
           "name": "TAILSCALE_RMCP_REPO",
@@ -104,11 +104,11 @@
       "namespace": "ai.dinglebear",
       "dnsDomain": "dinglebear.ai",
       "distribution": {
-        "npm": "@dinglebear/rtailscale@0.1.4",
+        "npm": "@dinglebear/rtailscale@0.2.0",
         "nodePackage": "@dinglebear/rtailscale"
       },
       "buildInfo": {
-        "version": "0.1.4",
+        "version": "0.2.0",
         "repository": "https://github.com/dinglebear-ai/rtailscale"
       }
     }
