@@ -109,10 +109,7 @@ runs:
         KACHE_VERSION: "2.6.1"
       run: |
         set -euo pipefail
-        if command -v kache >/dev/null 2>&1 &&
-           kache --version | grep -qE " ${KACHE_VERSION//./\\.}$"; then
-          exit 0
-        fi
+        # Keep the launcher and its engine from one checksummed release.
         case "$(uname -m)" in
           x86_64|aarch64) target="$(uname -m)-unknown-linux-musl" ;;
           *) echo "::error::Unsupported Linux architecture"; exit 1 ;;
@@ -126,6 +123,8 @@ runs:
         (cd "$temp" && sha256sum -c --status "$artifact.sha256")
         tar -xzf "$temp/$artifact" -C "$temp"
         install -Dm755 "$(find "$temp" -type f -name kache | head -n1)" "$RUNNER_TEMP/kache-bin/kache"
+        install -Dm755 "$(find "$temp" -type f -name kache-engine | head -n1)" "$RUNNER_TEMP/kache-bin/kache-engine"
+        test -x "$RUNNER_TEMP/kache-bin/kache-engine"
         echo "$RUNNER_TEMP/kache-bin" >> "$GITHUB_PATH"
         "$RUNNER_TEMP/kache-bin/kache" --version
 
