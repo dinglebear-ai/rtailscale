@@ -5,7 +5,7 @@ Rust RMCP server and `rtailscale` CLI for the Tailscale REST API.
 
 The source tree is the final authority for behavior. These docs should mirror:
 
-- one MCP tool named `tailscale`
+- [83 named MCP tools](api-coverage.md) with individual JSON schemas
 - the `rtailscale` binary and npm launcher `tailscale-rmcp`
 - MCP Streamable HTTP on port `40040`
 - local stdio MCP via `rtailscale mcp`

@@ -19,8 +19,7 @@ pub(super) fn list_prompts() -> ListPromptsResult {
                 "prompt",
                 json!({
                     "prompt": "network_status",
-                    "recommendedTool": "tailscale",
-                    "recommendedActions": ["devices", "device_routes", "acl", "dns"],
+                    "recommendedTool": "tailscale_list_tailnet_devices",
                     "purpose": "tailnet health summary"
                 }),
             )),
@@ -33,7 +32,7 @@ pub(super) fn get_prompt(request: GetPromptRequestParams) -> anyhow::Result<GetP
     match request.name.as_str() {
         "network_status" => Ok(GetPromptResult::new(vec![PromptMessage::new_text(
             Role::User,
-            "Use the tailscale tool with action=devices to retrieve all devices in the tailnet. \
+            "Use tailscale_list_tailnet_devices to retrieve all devices in the tailnet. \
              Then summarize: total device count, how many are online vs offline, any devices \
              that appear to have lost connectivity or have expired keys, and any unusual route \
              configurations. Also note the tailnet's ACL and DNS configuration if relevant.",

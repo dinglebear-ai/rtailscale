@@ -21,6 +21,23 @@ impl TailscaleService {
 
     // ── read operations ───────────────────────────────────────────────────────
 
+    pub async fn operation(&self, name: &str, args: Value) -> Result<Value> {
+        let op =
+            crate::catalog::find(name).ok_or_else(|| anyhow::anyhow!("unknown tool: {name}"))?;
+        if op.write {
+            anyhow::ensure!(
+                self.allow_destructive,
+                "mutations disabled; set TAILSCALE_ALLOW_DESTRUCTIVE=true to enable"
+            );
+            anyhow::ensure!(
+                args["confirm"].as_bool() == Some(true),
+                "confirm=true is required for this change"
+            );
+        }
+        op.validate(&args)?;
+        self.client.execute(op, &args).await
+    }
+
     pub async fn devices(&self) -> Result<Value> {
         self.client.devices().await
     }

@@ -6,13 +6,14 @@ updated: 2026-07-30
 
 # MCP Tool Reference
 
-One tool is exposed:
+See [named API tools](../api-coverage.md) for all 83 operations. Use
+`tools/list` to discover argument types and required fields. Write tools
+require `confirm=true` and the server mutation gate; scoped HTTP callers
+must have `tailscale:admin`.
 
-```text
-tailscale
-```
+## Legacy compatibility
 
-The required `action` argument selects the operation.
+The following actions apply only to the old, unlisted `tailscale` dispatcher.
 
 ## Read actions
 

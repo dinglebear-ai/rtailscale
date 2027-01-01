@@ -15,6 +15,11 @@ updated: 2026-07-30
 
 ## Destructive actions
 
+All named writes require `TAILSCALE_ALLOW_DESTRUCTIVE=true` plus `confirm=true`
+and, in scoped mode, `tailscale:admin`. Existing deployments should check
+that flag before upgrading. Legacy action rules below remain unchanged.
+
+
 `delete_device` requires two independent signals:
 
 1. Server opt-in with `TAILSCALE_ALLOW_DESTRUCTIVE=true`.
@@ -70,7 +75,7 @@ The server advertises:
 - `serverInfo.name = tailscale-rmcp`
 - `serverInfo.title = Tailscale RMCP`
 - server icons
-- one tool named `tailscale`
+- [named MCP tools](api-coverage.md) with explicit schemas
 - tool `outputSchema`
 - tool `execution.taskSupport = forbidden`
 - tool, resource, and prompt `_meta` under `ai.dinglebear/rtailscale`

@@ -2,44 +2,14 @@ use serde_json::{Value, json};
 
 use super::metadata;
 
-pub(super) const TAILSCALE_ACTIONS: &[&str] = &[
-    "devices",
-    "device",
-    "device_routes",
-    "keys",
-    "acl",
-    "dns",
-    "users",
-    "authorize_device",
-    "delete_device",
-    "help",
-];
-
 pub(super) fn tool_definitions() -> Vec<Value> {
-    vec![json!({
-        "name": "tailscale",
-        "title": "Tailscale",
-        "description": "Query and manage your Tailscale network via the Tailscale REST API. Use action=help for documentation.",
+    crate::catalog::operations().iter().map(|op| {
+        let note = if op.write { " Requires admin scope, TAILSCALE_ALLOW_DESTRUCTIVE and confirm=true." } else { "" };
+        json!({
+        "name": op.name, "title": op.summary,
+        "description": format!("{}.{}", op.summary.trim_end_matches('.'), note),
         "icons": metadata::icons_json(),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "type": "string",
-                    "description": "Operation to perform.",
-                    "enum": TAILSCALE_ACTIONS
-                },
-                "id": {
-                    "type": "string",
-                    "description": "Device ID — required for: device, device_routes, authorize_device, delete_device."
-                },
-                "confirm": {
-                    "type": "boolean",
-                    "description": "Must be true to execute destructive operations (delete_device)."
-                }
-            },
-            "required": ["action"]
-        },
+        "inputSchema": op.schema,
         "outputSchema": {
             "type": "object",
             "properties": {
@@ -97,25 +67,18 @@ pub(super) fn tool_definitions() -> Vec<Value> {
             "taskSupport": "forbidden"
         },
         "annotations": {
-            "title": "Tailscale",
-            "readOnlyHint": false,
-            "destructiveHint": true,
-            "idempotentHint": false,
+            "title": op.summary,
+            "readOnlyHint": !op.write,
+            "destructiveHint": op.write,
+            "idempotentHint": !op.write,
             "openWorldHint": true
         },
-        "_meta": metadata::meta_json(
-            "tool",
-            json!({
-                "tool": "tailscale",
-                "resultContract": "{ ok, data, error }",
-                "readOnlyActions": ["devices", "device", "device_routes", "keys", "acl", "dns", "users"],
-                "mutatingActions": ["authorize_device"],
-                "destructiveActions": ["delete_device"],
-                "metaActions": ["help"],
-                "requiresConfirmation": ["delete_device"],
-                "upstream": "https://api.tailscale.com/api/v2",
-                "credentialEnv": "TAILSCALE_API_KEY"
-            })
-        )
-    })]
+        "_meta": metadata::meta_json("tool", json!({
+            "tool": op.name,
+            "requiresConfirmation": op.write,
+            "upstream": "https://api.tailscale.com/api/v2",
+            "credentialEnv": "TAILSCALE_API_KEY"
+        }))
+        })
+    }).collect()
 }

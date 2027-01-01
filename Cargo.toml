@@ -93,6 +93,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt",
 # Errors
 anyhow.workspace = true
 dotenvy = "0.15.7"
+jsonschema = { version = "0.56.0", default-features = false }
 
 [features]
 test-support = []

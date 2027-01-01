@@ -1,6 +1,7 @@
 //! Tailscale MCP server, CLI, configuration, and API integration.
 
 pub mod app;
+mod catalog;
 pub mod cli;
 pub mod config;
 pub mod logging;
