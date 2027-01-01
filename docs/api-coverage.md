@@ -1,3 +1,9 @@
+---
+title: "Tailscale API coverage"
+created: 2027-01-01
+updated: 2027-01-01
+---
+
 # Tailscale API coverage
 
 Source: [Tailscale REST v2](https://api.tailscale.com/api/v2). Regenerate with `scripts/tailscale-catalog.py` after reviewing upstream changes.
