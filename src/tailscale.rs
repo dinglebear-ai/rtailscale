@@ -91,20 +91,22 @@ impl TailscaleClient {
         };
 
         let status = resp.status();
-        let text = resp
-            .text()
-            .await
-            .with_context(|| format!("reading body from {url}"))?;
-
         if !status.is_success() {
             self.counters.inc_upstream_errors();
-            let err = map_api_error(status, &text, &self.tailnet, not_found_message);
-            tracing::warn!(url = %url, status = %status, "upstream API error");
-            return Err(err);
+            return Err(map_api_error(status, "", &self.tailnet, not_found_message));
         }
-
-        tracing::debug!(url = %url, "upstream GET ok");
-        serde_json::from_str(&text).with_context(|| format!("parsing JSON from {url}: {text}"))
+        let bytes = bounded_body(resp).await?;
+        let mut payload: Value =
+            serde_json::from_slice(&bytes).context("invalid Tailscale JSON")?;
+        let op = if url.ends_with("/acl") {
+            "policy_file"
+        } else if url.contains("/dns/") {
+            "dns"
+        } else {
+            ""
+        };
+        crate::catalog::sanitize(op, &mut payload);
+        Ok(payload)
     }
 
     pub(crate) async fn execute(
@@ -135,7 +137,7 @@ impl TailscaleClient {
         op: &crate::catalog::Operation,
         req: RequestBuilder,
     ) -> Result<Value> {
-        let mut resp = req.send().await.map_err(reqwest::Error::without_url)?;
+        let resp = req.send().await.map_err(reqwest::Error::without_url)?;
         let status = resp.status();
         if !status.is_success() {
             // Upstream errors can echo submitted configuration. Never forward them.
@@ -151,14 +153,7 @@ impl TailscaleClient {
             .get("etag")
             .and_then(|v| v.to_str().ok())
             .map(String::from);
-        let mut data = Vec::new();
-        while let Some(chunk) = resp.chunk().await.map_err(reqwest::Error::without_url)? {
-            anyhow::ensure!(
-                data.len() + chunk.len() <= 16 * 1024 * 1024,
-                "Tailscale response exceeds 16 MiB; narrow your request"
-            );
-            data.extend_from_slice(&chunk);
-        }
+        let data = bounded_body(resp).await?;
         if data.iter().all(u8::is_ascii_whitespace) {
             return Ok(serde_json::json!({"status": status.as_u16()}));
         }
@@ -354,6 +349,23 @@ impl TailscaleClient {
 
         Ok(serde_json::json!({ "ok": true, "device_id": device_id, "action": "deleted" }))
     }
+}
+
+async fn bounded_body(mut resp: reqwest::Response) -> Result<Vec<u8>> {
+    const MAX_BYTES: usize = 16 * 1024 * 1024;
+    anyhow::ensure!(
+        resp.content_length().is_none_or(|n| n <= MAX_BYTES as u64),
+        "Tailscale response exceeds 16 MiB; narrow your request"
+    );
+    let mut data = Vec::new();
+    while let Some(chunk) = resp.chunk().await.map_err(reqwest::Error::without_url)? {
+        anyhow::ensure!(
+            data.len() + chunk.len() <= MAX_BYTES,
+            "Tailscale response exceeds 16 MiB; narrow your request"
+        );
+        data.extend_from_slice(&chunk);
+    }
+    Ok(data)
 }
 
 // ── HTTP status → informative error ──────────────────────────────────────────

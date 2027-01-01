@@ -65,8 +65,7 @@ Tool errors return:
 }
 ```
 
-Tailscale API errors preserve status, stable code, message, hint when known, and
-diagnostic upstream body when available.
+Tailscale API errors preserve status, stable code, message and hint when known. Named tool errors and legacy reads omit raw upstream bodies. Read responses are bounded. Tailnet path parameters use server configuration; provider-scoped credentials determine access to resource-ID endpoints. Use one credential restricted to the intended tailnet; this server is not a tenant isolation boundary.
 
 ## MCP metadata
 

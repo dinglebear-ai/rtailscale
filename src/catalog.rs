@@ -110,6 +110,8 @@ pub(crate) fn sanitize(op: &str, value: &mut Value) {
                 !matches!(
                     key.to_ascii_lowercase().as_str(),
                     "secret"
+                        | "externalid"
+                        | "lasterror"
                         | "token"
                         | "key"
                         | "clientsecret"

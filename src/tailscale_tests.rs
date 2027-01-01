@@ -68,3 +68,29 @@ async fn api_response_and_error_do_not_forward_sensitive_fields() {
     assert!(!err.to_string().contains("private"));
     assert_eq!(err.downcast_ref::<TailscaleApiError>().unwrap().status, 404);
 }
+
+#[tokio::test]
+async fn legacy_read_errors_omit_upstream_bodies_and_key_fields() {
+    let router = Router::new()
+        .route(
+            "/api/v2/tailnet/-/keys",
+            get(|| async { Json(json!({"keys":[{"id":"123","key":"test-secret"}]})) }),
+        )
+        .route(
+            "/api/v2/device/missing",
+            get(|| async { (StatusCode::NOT_FOUND, "private-error") }),
+        );
+    let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut client = TailscaleClient::new(&TailscaleConfig::default()).unwrap();
+    client.base_url = format!("http://{}/api/v2", socket.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(socket, router).await.unwrap() });
+    assert_eq!(client.keys().await.unwrap(), json!({"keys":[{"id":"123"}]}));
+    assert!(
+        !client
+            .device("missing")
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("private-error")
+    );
+}

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Named MCP and CLI API operations from the reviewed Tailscale REST v2 catalog, with validated arguments and explicit write confirmation.
+
+### Fixed
+
+- Keep setup plugin-hook --no-repair read-only and run setup tests in isolated homes.
+- Bound read response size and omit private upstream error bodies on legacy reads.
+
 ### Changed
 
 
