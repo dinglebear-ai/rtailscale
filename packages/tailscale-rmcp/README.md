@@ -206,7 +206,7 @@ needs `rtailscale` on your `PATH`.
 
 From a copy of this repo, `claude --plugin-dir ./plugins/tailscale` starts Claude Code with
 it. Use the plugin or add the server by hand, not both, or you get every tool twice. The
-[plugin's README](plugins/tailscale/README.md) has more.
+[plugin's README](https://github.com/dinglebear-ai/rtailscale/blob/main/plugins/tailscale/README.md) has more.
 
 ### Without an app
 
@@ -299,7 +299,7 @@ network. Apps can read the description of every tool at `tailscale://schema/mcp-
 
 The older tool `tailscale` takes the name of an action. It still works for apps that were
 set up with it, but it is no longer listed. Use the separate tools for anything new. [Older
-calls](docs/mcp/TOOLS.md#the-older-tailscale-tool) has its actions.
+calls](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/mcp/TOOLS.md#the-older-tailscale-tool) has its actions.
 
 ## Use the command line
 
@@ -347,7 +347,7 @@ variable that is already set wins over that file.
 
 Settings can also go in a `config.toml` in the folder you start rtailscale from.
 Environment variables and the `.env` file win over it. See
-[`config.example.toml`](config.example.toml) and [the settings page](docs/CONFIG.md).
+[`config.example.toml`](https://github.com/dinglebear-ai/rtailscale/blob/main/config.example.toml) and [the settings page](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/CONFIG.md).
 
 ### Tailscale
 
@@ -377,7 +377,7 @@ These matter when you run `rtailscale serve`.
 ### Sign-in with Google
 
 These matter when you set `TAILSCALE_MCP_AUTH_MODE=oauth`. The
-[sign-in page](docs/OAUTH.md) has the steps and more settings.
+[sign-in page](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/OAUTH.md) has the steps and more settings.
 
 | Setting | Default | What it is |
 |---|---|---|
@@ -585,15 +585,15 @@ More MCP servers from Dinglebear:
 
 ## More docs
 
-- [All docs](docs/README.md)
-- [Setup](docs/SETUP.md), step by step.
-- [Sign-in with Google](docs/OAUTH.md).
-- [Every tool](docs/api-coverage.md), and what rtailscale leaves out.
-- [The skill](plugins/tailscale/skills/tailscale/SKILL.md) that teaches an assistant to use it.
+- [All docs](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/README.md)
+- [Setup](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/SETUP.md), step by step.
+- [Sign-in with Google](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/OAUTH.md).
+- [Every tool](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/api-coverage.md), and what rtailscale leaves out.
+- [The skill](https://github.com/dinglebear-ai/rtailscale/blob/main/plugins/tailscale/skills/tailscale/SKILL.md) that teaches an assistant to use it.
 
 ## License
 
-The parts written by Dinglebear are licensed under [AGPL-3.0-only](LICENSE). If your
+The parts written by Dinglebear are licensed under [AGPL-3.0-only](https://github.com/dinglebear-ai/rtailscale/blob/main/LICENSE). If your
 organization needs other terms, you can get a separate commercial license. Code from
 others keeps its own license. See
 [LICENSING.md](https://github.com/dinglebear-ai/rtailscale/blob/main/LICENSING.md).
