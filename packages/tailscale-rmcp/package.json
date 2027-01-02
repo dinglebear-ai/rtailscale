@@ -1,6 +1,6 @@
 {
   "name": "@dinglebear/rtailscale",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "AGPL-3.0-only",
   "description": "Lets your AI app look after your Tailscale network: devices, routes, DNS, keys, users and rules.",
   "homepage": "https://rtailscale.dinglebear.ai",
@@ -55,7 +55,7 @@
     "http-server"
   ],
   "mcpName": "ai.dinglebear/rtailscale",
-  "binaryVersion": "0.2.0",
+  "binaryVersion": "0.3.0",
   "author": {
     "name": "dinglebear.ai",
     "url": "https://dinglebear.ai"
