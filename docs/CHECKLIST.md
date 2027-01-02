@@ -1,46 +1,47 @@
 ---
-title: "Release And Metadata Checklist"
+title: "Rtailscale release checklist"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Release And Metadata Checklist
+# Rtailscale release checklist
 
-Run before cutting or validating a release:
+Run these before a release:
 
 ```bash
 cargo fmt --check
 cargo test --locked
 cargo clippy -- -D warnings
 npm --prefix packages/tailscale-rmcp run check
-npm pack --prefix packages/tailscale-rmcp --dry-run --json
+npm pack ./packages/tailscale-rmcp --dry-run --json
+bash scripts/check-version-sync.sh
+bash scripts/validate-plugin-layout.sh
 mcp-publisher validate server.json
 git diff --check
 ```
 
-Version surfaces that must agree:
+The version must be the same in:
 
-- `Cargo.toml`
-- `Cargo.lock`
+- `Cargo.toml` and `Cargo.lock`
 - `.release-please-manifest.json`
-- `packages/tailscale-rmcp/package.json`
+- `packages/tailscale-rmcp/package.json`, both `version` and `binaryVersion`
 - `server.json`
-- `README.md`
-- `packages/tailscale-rmcp/README.md`
 
-Metadata surfaces to verify:
+These names must stay the same:
 
-- `server.json.name = ai.dinglebear/rtailscale`
-- npm `mcpName = ai.dinglebear/rtailscale`
-- `serverInfo.name = tailscale-rmcp`
-- `serverInfo.title = Tailscale RMCP`
-- remote endpoint `https://ts.tootie.tv/mcp`
-- tool/resource/prompt icons and `_meta`
-- tool output schema `{ ok, data, error }`
+| Where | Name |
+|---|---|
+| `name` in `server.json`, `mcpName` in the npm package | `ai.dinglebear/rtailscale` |
+| npm package | `@dinglebear/rtailscale`, with the commands `rtailscale` and `tailscale-rmcp` |
+| What the server calls itself | `tailscale-rmcp`, shown as `Tailscale RMCP` |
+| Public server in `server.json` | `https://ts.dinglebear.ai/mcp` |
 
-Live smoke after deployment:
+Also check that:
 
-```bash
-mcporter tools --config config/mcporter.json tailscale-rmcp
-mcporter call --config config/mcporter.json tailscale-rmcp.tailscale action=devices
-```
+- The release has a file for Linux, Windows and macOS, each with its checksum. The npm
+  package downloads them.
+- Tools, the resource and the prompt still have their icons and `_meta`.
+- Every answer still has the form `{ ok, data, error }`.
+
+After you updated a real server, try a few [reading tools](mcp/TESTS.md#against-a-real-server)
+on it. Never change a real network to test a release.

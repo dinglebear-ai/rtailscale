@@ -1,12 +1,13 @@
 ---
-title: "Rust Development"
+title: "Build rtailscale with Rust"
 created: 2026-05-15
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Rust Development
+# Build rtailscale with Rust
 
-Minimum supported Rust version: 1.99.1.
+You need Rust 1.99.1 or newer. For the npm package you also need Node.js 18 or newer, and
+for the container Docker.
 
 ```bash
 cargo fmt --check
@@ -15,19 +16,20 @@ cargo clippy -- -D warnings
 cargo build --release
 ```
 
-Release binary:
+The program is then at `target/release/rtailscale`. Try it on this computer only:
 
-```text
-target/release/rtailscale
+```bash
+TAILSCALE_MCP_HOST=127.0.0.1 ./target/release/rtailscale serve
 ```
 
-The crate uses RMCP 3.17.1 with Streamable HTTP server and stdio transport
-features enabled. The source layout follows the RMCP family rule that `cli.rs`
-and `mcp/tools.rs` are thin shims over `TailscaleService`.
+RMCP, the MCP library, is fixed at 3.17.1.
 
-For musl builds on this host, clear the global sccache wrapper if it cannot find
-the target standard library:
+The container uses a build for `x86_64-unknown-linux-musl`, which needs nothing from the
+system it runs on. If such a build can't find the standard library because of `sccache`,
+turn `sccache` off for it:
 
 ```bash
 RUSTC_WRAPPER= cargo build --release --target x86_64-unknown-linux-musl
 ```
+
+[Where things are](INVENTORY.md) says what belongs in which file.

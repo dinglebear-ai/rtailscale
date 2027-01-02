@@ -1,84 +1,71 @@
 ---
-title: "Guardrails"
+title: "Keep rtailscale safe"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Guardrails
+# Keep rtailscale safe
 
-## Credential boundaries
+rtailscale talks to Tailscale with your API key. Whoever can use rtailscale can see your
+network, and can change it if you turned that on.
 
-- `TAILSCALE_API_KEY` is loaded from config or env.
-- MCP tool arguments never accept Tailscale credentials.
-- OAuth and bearer secrets are HTTP transport credentials, not tool inputs.
-- Do not log full API keys or bearer tokens.
+## Keys and passwords
 
-## Destructive actions
+- rtailscale only reads your API key from its settings. No tool accepts it, so never pass
+  a key or password as input to a tool.
+- It takes webhook secrets, invite links and similar out of Tailscale's answers before
+  your app sees them.
+- Never print whole keys or passwords in logs.
 
-All named writes require `TAILSCALE_ALLOW_DESTRUCTIVE=true` plus `confirm=true`
-and, in scoped mode, `tailscale:admin`. Existing deployments should check
-that flag before upgrading. Legacy action rules below remain unchanged.
+## Changes
 
+44 of the 81 tools change something. Each of them needs all of this:
 
-`delete_device` requires two independent signals:
+1. `TAILSCALE_ALLOW_DESTRUCTIVE=true` on the server.
+2. `confirm: true` in the call.
+3. The permission `tailscale:admin`, if the server uses a password or sign-in.
 
-1. Server opt-in with `TAILSCALE_ALLOW_DESTRUCTIVE=true`.
-2. Caller confirmation with `confirm=true` or CLI `--confirm`.
+Before you update from an older version, check where you set
+`TAILSCALE_ALLOW_DESTRUCTIVE`. It used to allow only removing a device.
 
-This gate lives in `src/app.rs::TailscaleService::delete_device`.
+There is no undo. A wrong change to access rules, DNS or routes can lock you out.
 
-## HTTP auth
+The older `tailscale` tool and the short commands have their own rules:
 
-HTTP MCP refuses non-loopback startup unless one of these is configured:
+| What | What it needs |
+|---|---|
+| Remove a device: `delete_device` or `rtailscale delete-device` | `TAILSCALE_ALLOW_DESTRUCTIVE=true`, and `confirm=true` or `--confirm` |
+| Approve a device: `authorize_device` or `rtailscale authorize` | Nothing more. With a password or sign-in, `tailscale:write` or `tailscale:admin` |
 
-- `TAILSCALE_MCP_TOKEN`
-- `TAILSCALE_MCP_AUTH_MODE=oauth`
-- `TAILSCALE_NOAUTH=true` behind an authenticated gateway
+So leaving changes off doesn't stop someone who can use rtailscale from approving a
+device.
 
-Stdio MCP is a trusted local process boundary and does not use HTTP auth.
+## Who gets in
 
-## Result contract
+| How you run it | Who gets in |
+|---|---|
+| `rtailscale mcp` | The app that started it. It runs as you |
+| `TAILSCALE_MCP_HOST` starts with `127.` | Any program on this computer, without a password, even if `TAILSCALE_MCP_TOKEN` is set |
+| `TAILSCALE_MCP_TOKEN` is set | Apps that send it |
+| `TAILSCALE_MCP_AUTH_MODE=oauth` | People who [sign in with Google](OAUTH.md) |
+| `TAILSCALE_NOAUTH=true` and `TAILSCALE_MCP_NO_AUTH=true` | Everyone who can reach it |
 
-Every successful MCP tool call returns:
+- rtailscale won't start on a network without a password, sign-in or
+  `TAILSCALE_NOAUTH=true`. That last one alone lets it start, but every call is refused.
+- Only use the last row behind a proxy that asks for a password itself.
+- Never put a proxy in front of an rtailscale that listens on `127.0.0.1`.
+- rtailscale refuses names and addresses it doesn't know. Add yours to
+  `TAILSCALE_MCP_ALLOWED_HOSTS`.
+- `/health` never needs a password. It only says that rtailscale runs.
 
-```json
-{
-  "ok": true,
-  "data": {},
-  "error": null
-}
-```
+| Permission | What it allows |
+|---|---|
+| `tailscale:read` | Look, and preview changes to your access rules |
+| `tailscale:write` | Also approve a device with the older tool |
+| `tailscale:admin` | Everything. `TAILSCALE_MCP_TOKEN` gives this |
 
-Tool errors return:
+## One network for each server
 
-```json
-{
-  "ok": false,
-  "data": null,
-  "error": {
-    "code": "not_found",
-    "message": "Device not found",
-    "status": 404,
-    "action": "device",
-    "upstream": "tailscale"
-  }
-}
-```
-
-Tailscale API errors preserve status, stable code, message and hint when known. Named tool errors and legacy reads omit raw upstream bodies. Read responses are bounded. Tailnet path parameters use server configuration; provider-scoped credentials determine access to resource-ID endpoints. Use one credential restricted to the intended tailnet; this server is not a tenant isolation boundary.
-
-## MCP metadata
-
-The server advertises:
-
-- `serverInfo.name = tailscale-rmcp`
-- `serverInfo.title = Tailscale RMCP`
-- server icons
-- [named MCP tools](api-coverage.md) with explicit schemas
-- tool `outputSchema`
-- tool `execution.taskSupport = forbidden`
-- tool, resource, and prompt `_meta` under `ai.dinglebear/rtailscale`
-- resource and prompt decorative icons
-
-Metadata is descriptive. Authorization and destructive gates remain enforced in
-the service layer.
+The network is fixed in the settings, and a call can't choose another one. But some tools
+take an ID, and there your API key decides what they can reach. Use a key that only
+belongs to the network you mean. rtailscale doesn't keep several people's networks apart.

@@ -1,16 +1,17 @@
-# Security policy
+# Security
 
-Report vulnerabilities privately through GitHub Security Advisories for
-`dinglebear-ai/rtailscale`.
+Found a security problem? Report it in private through
+[GitHub Security Advisories](https://github.com/dinglebear-ai/rtailscale/security/advisories/new).
 
-High-impact findings include:
+We most want to hear about these:
 
-- exposure of Tailscale API, OAuth, auth-key, or bearer credentials;
-- an authentication or scope-check bypass on the MCP HTTP surface;
-- device deletion or another destructive operation that bypasses confirmation;
-- command, URL, header, tailnet, device-ID, or request-body injection;
-- divergence that lets the CLI or MCP shim bypass `TailscaleService` policy;
-- release, installer, npm, plugin, or registry publication of unverified bytes.
+- Someone can get Tailscale API keys, auth keys, sign-in details or passwords.
+- Someone can use the server without the password or permission it asks for.
+- A device can be removed, or something else changed for good, without a confirmation.
+- Input can smuggle in a command, address, header, network, device ID or request.
+- The command line or a tool can get around the checks in `TailscaleService`.
+- A release, installer, npm package, plugin or registry entry can contain something that
+  wasn't checked.
 
-Do not open a public issue containing live credentials or a working
-credential-exfiltration, authorization-bypass, or publication-bypass proof.
+Don't open a public issue that contains real keys or passwords, or that shows how to
+steal them, get past a permission check or publish something unchecked.
