@@ -19,28 +19,13 @@ fmt:
 test:
     cargo test
 
-# Install tailscale-rmcp binary to ~/.local/bin/rtailscale (warns on name conflict)
+# Install rtailscale to ~/.local/bin/rtailscale
 install: release
     #!/usr/bin/env bash
     set -euo pipefail
     target_dir="${CARGO_TARGET_DIR:-target}"
-    install_dir="${HOME}/.local/bin"
-    mkdir -p "${install_dir}"
-    binary="${install_dir}/tailscale"
-    if [[ -e "${binary}" && ! -L "${binary}" ]]; then
-      echo "WARNING: ${binary} already exists as a regular file." >&2
-      echo "         Skipping install to avoid overwriting the real Tailscale CLI." >&2
-      echo "         To force: cp target/release/rtailscale ${binary}" >&2
-      exit 0
-    fi
-    if command -v tailscale >/dev/null 2>&1; then
-      existing="$(command -v tailscale)"
-      if [[ "${existing}" != "${binary}" ]]; then
-        echo "WARNING: 'tailscale' resolves to ${existing}" >&2
-        echo "         Installing to ${binary} may shadow the real Tailscale CLI" >&2
-        echo "         if ~/.local/bin appears first in PATH." >&2
-      fi
-    fi
+    binary="${HOME}/.local/bin/rtailscale"
+    mkdir -p "$(dirname "${binary}")"
     install -m 755 "${target_dir}/release/rtailscale" "${binary}"
     echo "Installed: ${binary}"
 
