@@ -12,7 +12,7 @@
 | Default branch | `main` |
 | Crate / package | `tailscale-rmcp` |
 | Binary / CLI | `rtailscale` |
-| MCP tools | 83 `tailscale_*` tools; legacy dispatcher unlisted |
+| MCP tools | 81 `tailscale_*` tools; legacy dispatcher unlisted |
 | Cargo workspace | 2 members: `.` (root) and `xtask` |
 | Edition / MSRV | 2024 / Rust 1.99.1 |
 | Service port | `40040` (HTTP MCP, `TAILSCALE_MCP_PORT`) |

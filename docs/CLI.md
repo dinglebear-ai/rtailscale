@@ -1,84 +1,73 @@
 ---
-title: "Direct CLI Reference"
+title: "Rtailscale command line"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Direct CLI Reference
+# Rtailscale command line
 
-The shipped binary is `rtailscale`. The npm package also exposes
-`tailscale-rmcp` as an alias. The binary avoids the name `tailscale` so it does
-not shadow the official Tailscale CLI.
+The command is called `rtailscale`, so that it doesn't clash with Tailscale's own
+`tailscale`. The npm package also offers it as `tailscale-rmcp`.
 
-All commands currently print JSON. `--json` and `-j` are accepted for parity
-with the RMCP family.
+It follows the same rules as the tools your AI app gets, except that it runs as you and
+doesn't check permissions. Answers are always JSON. `--json` and `-j` are accepted, but
+only `doctor` and `setup` look different with them.
 
-## Named API commands
+## Look things up
 
-Use `rtailscale api <tool-name> <json-arguments>` for all 81 supported
-operations. See the [catalog](api-coverage.md) and use its documented inputs.
-Example read-only operation:
+| Command | What you get |
+|---|---|
+| `rtailscale devices` | All devices |
+| `rtailscale device <id>` | One device |
+| `rtailscale routes <device-id>` | The routes a device offers to others |
+| `rtailscale users` | The people in your network |
+| `rtailscale keys` | The keys in your network |
+| `rtailscale acl` | Your access rules |
+| `rtailscale dns` | Name servers, search domains and MagicDNS |
+
+## Change something
+
+| Command | What it does |
+|---|---|
+| `rtailscale authorize <device-id>` | Approves a device. It does so at once, without any setting or question |
+| `rtailscale delete-device <device-id> --confirm` | Removes a device for good. Also needs `TAILSCALE_ALLOW_DESTRUCTIVE=true` |
+
+## Every other tool
+
+`rtailscale api <tool-name> <json>` runs any of the 81 tools. [Every tool](api-coverage.md)
+lists their names and what they need:
 
 ```bash
 rtailscale api tailscale_list_tailnet_devices '{}'
+rtailscale api tailscale_get_device '{"deviceId":"n1234abc"}'
 ```
 
-Named writes require the server mutation opt-in and explicit confirmation.
-The shortcuts below remain available for legacy automation.
+A tool that changes something needs `TAILSCALE_ALLOW_DESTRUCTIVE=true` and
+`"confirm":true`.
 
-## Read commands
+## Run and check it
 
-```bash
-rtailscale devices [--json]
-rtailscale device <id> [--json]
-rtailscale routes <device-id> [--json]
-rtailscale keys [--json]
-rtailscale acl [--json]
-rtailscale dns [--json]
-rtailscale users [--json]
-```
-
-## Write commands
-
-```bash
-rtailscale authorize <device-id> [--json]
-```
-
-## Destructive commands
-
-```bash
-TAILSCALE_ALLOW_DESTRUCTIVE=true rtailscale delete-device <device-id> --confirm [--json]
-```
-
-Both the server setting and `--confirm` are required.
-
-## Runtime commands
-
-```bash
-rtailscale serve
-rtailscale serve mcp
-rtailscale mcp
-rtailscale doctor [--json]
-rtailscale setup check [--json]
-rtailscale setup repair [--json]
-rtailscale setup plugin-hook [--no-repair] [--json]
-```
-
-`serve` starts Streamable HTTP MCP on `TAILSCALE_MCP_HOST:TAILSCALE_MCP_PORT`.
-`mcp` starts stdio MCP for local clients.
-
-## MCP parity
-
-| Legacy CLI shortcut | Unlisted legacy MCP call |
+| Command | What it does |
 |---|---|
-| `rtailscale devices` | `tailscale(action="devices")` |
-| `rtailscale device <id>` | `tailscale(action="device", id="<id>")` |
-| `rtailscale routes <id>` | `tailscale(action="device_routes", id="<id>")` |
-| `rtailscale keys` | `tailscale(action="keys")` |
-| `rtailscale acl` | `tailscale(action="acl")` |
-| `rtailscale dns` | `tailscale(action="dns")` |
-| `rtailscale users` | `tailscale(action="users")` |
-| `rtailscale authorize <id>` | `tailscale(action="authorize_device", id="<id>")` |
-| `rtailscale delete-device <id> --confirm` | `tailscale(action="delete_device", id="<id>", confirm=true)` |
+| `rtailscale serve` or `rtailscale serve mcp` | Starts the server for apps that connect to an address (HTTP). `rtailscale` alone does too |
+| `rtailscale mcp` | Starts the server for an app that starts rtailscale itself (stdio) |
+| `rtailscale doctor [--json]` | Checks your settings and the connection |
+| `rtailscale setup check [--json]` | Checks what is installed on this computer |
+| `rtailscale setup repair [--json]` | Creates the settings folder and an empty `.env` file |
+| `rtailscale setup install` | Copies rtailscale into `~/.local/bin` |
+| `rtailscale setup plugin-hook [--no-repair] [--json]` | Left from an older plugin: installs, checks and repairs. With `--no-repair` it only looks |
+| `rtailscale --help` or `rtailscale --version` | Help, or the version |
 
-Both shims delegate to `TailscaleService`; policy does not live in the CLI.
+## The same in an app
+
+| Command | Tool |
+|---|---|
+| `rtailscale devices` | `tailscale_list_tailnet_devices` |
+| `rtailscale device <id>` | `tailscale_get_device` |
+| `rtailscale routes <id>` | `tailscale_list_device_routes` |
+| `rtailscale keys` | `tailscale_list_tailnet_keys` |
+| `rtailscale acl` | `tailscale_get_policy_file` |
+| `rtailscale dns` | `tailscale_get_dns_configuration` |
+| `rtailscale users` | `tailscale_list_users` |
+| `rtailscale authorize <id>` | `tailscale_authorize_device` |
+| `rtailscale delete-device <id> --confirm` | `tailscale_delete_device` |

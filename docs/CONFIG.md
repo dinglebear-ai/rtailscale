@@ -1,16 +1,75 @@
 ---
-title: "Configuration Reference"
+title: "Rtailscale settings"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Configuration Reference
+# Rtailscale settings
 
-`tailscale-rmcp` loads `config.toml` from the working directory, then applies
-environment overrides. Host installs also load `~/.tailscale-mcp/.env` before
-configuration; containers load `/data/.env`.
+rtailscale looks in these places. What comes later wins:
 
-## Config file
+1. The defaults below.
+2. `config.toml` in the folder you start rtailscale from.
+3. `~/.tailscale-mcp/.env`, or `/data/.env` in a container.
+4. Environment variables.
+
+rtailscale won't start if the `.env` file is a symlink.
+
+## Tailscale
+
+| Environment variable | In `config.toml` under `[tailscale]` | Default |
+|---|---|---|
+| `TAILSCALE_API_KEY` | `api_key` | empty: set your API key, and keep it secret |
+| `TAILSCALE_TAILNET` | `tailnet` | `-`, the network your key belongs to |
+| `TAILSCALE_ALLOW_DESTRUCTIVE` | `allow_destructive` | `false`. `true` turns on every tool that changes your network |
+
+The address of Tailscale's web API can't be changed.
+
+## The server
+
+| Environment variable | In `config.toml` under `[mcp]` | Default |
+|---|---|---|
+| `TAILSCALE_MCP_HOST` | `host` | `0.0.0.0`, every network. Use `127.0.0.1` for this computer only |
+| `TAILSCALE_MCP_PORT` | `port` | `40040` |
+| `TAILSCALE_MCP_SERVER_NAME` | `server_name` | `tailscale-rmcp` |
+| `TAILSCALE_MCP_TOKEN` | `api_token` | empty. Whoever has this password can use every tool you turned on |
+| `TAILSCALE_MCP_ALLOWED_HOSTS` | `allowed_hosts` | empty. Names or addresses other computers use to reach rtailscale. It refuses others |
+| `TAILSCALE_MCP_ALLOWED_ORIGINS` | `allowed_origins` | empty. More websites that may call rtailscale |
+| `TAILSCALE_MCP_NO_AUTH` | `no_auth` | `false`. Never turn this on for a server that others can reach |
+| `TAILSCALE_NOAUTH` | none | `false`. `true` lets rtailscale start on a network without a password |
+| `TAILSCALE_MCP_HOME` | none | `~/.tailscale-mcp`. Another settings folder, only for `rtailscale setup` |
+| `RUST_LOG` | none | `info` for the server, `warn` otherwise |
+
+Separate several hosts or websites with commas. On a network, rtailscale only starts with
+a password, with sign-in, or with `TAILSCALE_NOAUTH=true`. [Keep it safe](GUARDRAILS.md)
+explains who gets in with which settings.
+
+## Sign-in with Google
+
+| Environment variable | In `config.toml` under `[mcp.auth]` | Default |
+|---|---|---|
+| `TAILSCALE_MCP_AUTH_MODE` | `mode` | `bearer`. `oauth` turns on sign-in |
+| `TAILSCALE_MCP_PUBLIC_URL` | `public_url` | empty |
+| `TAILSCALE_MCP_GOOGLE_CLIENT_ID` | `google_client_id` | empty |
+| `TAILSCALE_MCP_GOOGLE_CLIENT_SECRET` | `google_client_secret` | empty |
+| `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` | `admin_email` | empty |
+| `TAILSCALE_MCP_TOKEN_ENCRYPTION_KEY` | none | empty. Sign-in doesn't start without it |
+| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | `sqlite_path` | `/data/auth.db` |
+| `TAILSCALE_MCP_AUTH_KEY_PATH` | `key_path` | `/data/auth-jwt.pem` |
+| `TAILSCALE_MCP_AUTH_ALLOWED_REDIRECT_URIS` | `allowed_client_redirect_uris` | empty |
+| `TAILSCALE_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | `access_token_ttl_secs` | `3600`, or 1 hour |
+| `TAILSCALE_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | `refresh_token_ttl_secs` | `2592000`, or 30 days |
+| `TAILSCALE_MCP_AUTH_CODE_TTL_SECS` | `auth_code_ttl_secs` | `300`, or 5 minutes |
+| `TAILSCALE_MCP_AUTH_REGISTER_REQUESTS_PER_MINUTE` | `register_rpm` | `10` |
+| `TAILSCALE_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE` | `authorize_rpm` | `60` |
+| none | `disable_static_token_with_oauth` | `true`: `TAILSCALE_MCP_TOKEN` doesn't work next to sign-in |
+
+`allowed_emails` in `config.toml` doesn't do anything yet. [Sign-in with Google](OAUTH.md)
+explains the rest.
+
+## A whole file
+
+Every value here is the default, except the keys. Leave out what you don't change.
 
 ```toml
 [tailscale]
@@ -22,16 +81,13 @@ allow_destructive = false
 host = "0.0.0.0"
 port = 40040
 server_name = "tailscale-rmcp"
-api_token = "change-me"
+api_token = "a long random password"
 no_auth = false
 allowed_hosts = []
 allowed_origins = []
 
 [mcp.auth]
 mode = "bearer"
-public_url = "https://ts.example.com"
-google_client_id = ""
-google_client_secret = ""
 admin_email = ""
 allowed_client_redirect_uris = []
 sqlite_path = "/data/auth.db"
@@ -44,54 +100,15 @@ authorize_rpm = 60
 disable_static_token_with_oauth = true
 ```
 
-## Tailscale settings
+Don't commit a file with real keys in it.
 
-| Env var | Default | Secret | Purpose |
-|---|---|---:|---|
-| `TAILSCALE_API_KEY` | unset | yes | Tailscale REST API key. |
-| `TAILSCALE_TAILNET` | `-` | no | Tailnet name or `-` for the default personal tailnet. |
-| `TAILSCALE_ALLOW_DESTRUCTIVE` | `false` | no | Enables `delete_device` server-side. |
+## npm package
 
-## MCP HTTP settings
+You only need these to test the package itself.
 
-| Env var | Default | Secret | Purpose |
-|---|---|---:|---|
-| `TAILSCALE_MCP_HOST` | `0.0.0.0` | no | HTTP bind host. |
-| `TAILSCALE_MCP_PORT` | `40040` | no | HTTP bind port. |
-| `TAILSCALE_MCP_SERVER_NAME` | `tailscale-rmcp` | no | Advertised MCP server name. |
-| `TAILSCALE_MCP_TOKEN` | unset | yes | Static bearer token for `/mcp`. |
-| `TAILSCALE_MCP_NO_AUTH` | `false` | no | Disable auth for loopback development. |
-| `TAILSCALE_NOAUTH` | `false` | no | Trust an upstream gateway for auth. |
-| `TAILSCALE_MCP_ALLOWED_HOSTS` | unset | no | Extra Host header allow-list entries. |
-| `TAILSCALE_MCP_ALLOWED_ORIGINS` | unset | no | Extra browser CORS origins. |
-
-Non-loopback startup is refused unless bearer auth, OAuth, or
-`TAILSCALE_NOAUTH=true` is configured.
-
-## OAuth settings
-
-OAuth uses `lab-auth` with the `TAILSCALE_MCP` env prefix. Values can come from
-`config.toml` or environment; real environment variables win.
-
-| Env var | Secret | Purpose |
-|---|---:|---|
-| `TAILSCALE_MCP_AUTH_MODE=oauth` | no | Enables OAuth mode. |
-| `TAILSCALE_MCP_PUBLIC_URL` | no | Public base URL for discovery and callbacks. |
-| `TAILSCALE_MCP_GOOGLE_CLIENT_ID` | no | Google OAuth client ID. |
-| `TAILSCALE_MCP_GOOGLE_CLIENT_SECRET` | yes | Google OAuth client secret. |
-| `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` | no | Bootstrap/admin email. |
-| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | no | Auth SQLite database path. |
-| `TAILSCALE_MCP_AUTH_KEY_PATH` | yes | JWT signing key path. |
-| `TAILSCALE_MCP_AUTH_ALLOWED_REDIRECT_URIS` | no | Comma-separated redirect allow-list. |
-| `TAILSCALE_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | no | Access token lifetime. |
-| `TAILSCALE_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | no | Refresh token lifetime. |
-| `TAILSCALE_MCP_AUTH_CODE_TTL_SECS` | no | OAuth code lifetime. |
-
-## npm launcher settings
-
-| Env var | Purpose |
+| Environment variable | What it does |
 |---|---|
-| `TAILSCALE_RMCP_SKIP_DOWNLOAD=1` | Skip postinstall binary download. |
-| `TAILSCALE_RMCP_VERSION` or `TAILSCALE_RMCP_BINARY_VERSION` | Select the release tag. |
-| `TAILSCALE_RMCP_REPO` | Override the GitHub owner/repo for downloads. |
-| `TAILSCALE_RMCP_RELEASE_BASE_URL` | Override the release asset base URL. |
+| `TAILSCALE_RMCP_SKIP_DOWNLOAD=1` | Skips the download during install |
+| `TAILSCALE_RMCP_VERSION` or `TAILSCALE_RMCP_BINARY_VERSION` | Picks the release to download |
+| `TAILSCALE_RMCP_REPO` | Downloads from another GitHub repo |
+| `TAILSCALE_RMCP_RELEASE_BASE_URL` | Downloads from another address |

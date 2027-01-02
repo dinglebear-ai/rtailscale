@@ -1,138 +1,86 @@
 ---
-title: "Setup Guide"
+title: "Set up rtailscale"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Setup Guide
+# Set up rtailscale
 
-## 1. Get a Tailscale API key
+You need a Tailscale account and Node.js.
 
-Create an API key in the Tailscale admin console:
+## 1. Create an API key
 
-```text
-https://login.tailscale.com/admin/settings/keys
-```
+Open [Keys](https://login.tailscale.com/admin/settings/keys) in Tailscale's admin console
+and create an API access token. Whoever has it can do what you can do in Tailscale.
 
-Use the minimum capability needed for the actions exposed to clients.
-
-## 2. Configure credentials
-
-Host installs load `~/.tailscale-mcp/.env`; containers load `/data/.env`.
-Process environment values win over files.
+Put it in `~/.tailscale-mcp/.env`. That keeps it out of your command history:
 
 ```bash
 mkdir -p ~/.tailscale-mcp
 chmod 700 ~/.tailscale-mcp
-cat > ~/.tailscale-mcp/.env <<'EOF'
-TAILSCALE_API_KEY=tskey-api-...
-TAILSCALE_TAILNET=-
-EOF
+touch ~/.tailscale-mcp/.env
 chmod 600 ~/.tailscale-mcp/.env
 ```
 
-`TAILSCALE_TAILNET=-` targets the default personal tailnet. Organization
-tailnets usually use the org domain.
-
-## 3. Run the CLI
+Open that file in an editor and add:
 
 ```bash
-npx -y @dinglebear/rtailscale devices --json
-npx -y @dinglebear/rtailscale users --json
+TAILSCALE_API_KEY=tskey-api-...
+TAILSCALE_TAILNET=-
 ```
 
-The npm package launches the Rust binary `rtailscale`.
+`-` is the network your key belongs to. You can also use its name, such as `example.com`.
 
-## Plugins for Claude Code and Codex
-
-The checkout contains native Claude Code and Codex compatibility manifests and
-portable Agent Plugins metadata under `plugins/tailscale/`. Both launch the local `rtailscale mcp` binary from PATH in stdio mode.
-Published targets include Linux x64, Windows x64, and Apple Silicon macOS. Ensure the executable is available on PATH. Claude Code can supply the API key from its
-plugin configuration; Codex and portable clients use the credential file above
-or the user's process environment. The plugin does not deploy an HTTP service or
-run install hooks. The read-only `setup plugin-hook --no-repair` does not install
-or modify a runtime binary.
-
-The plugin layout and local MCP handshake can be tested without using a real
-Tailscale API key with `cargo test --locked --test plugin_contract`.
-
-## 4. Run stdio MCP
-
-Use stdio for local child-process MCP clients:
+## 2. Check that it works
 
 ```bash
-npx -y @dinglebear/rtailscale mcp
+npx -y @dinglebear/rtailscale devices
+npx -y @dinglebear/rtailscale users
 ```
 
-Claude Code example:
+Both only read.
 
-```json
-{
-  "mcpServers": {
-    "tailscale": {
-      "command": "npx",
-      "args": ["-y", "@dinglebear/rtailscale", "mcp"],
-      "env": {
-        "TAILSCALE_API_KEY": "tskey-api-...",
-        "TAILSCALE_TAILNET": "-"
-      }
-    }
-  }
-}
+## 3. Connect your AI app
+
+**On the same computer.** In Claude Code:
+
+```bash
+claude mcp add tailscale -- npx -y @dinglebear/rtailscale mcp
 ```
 
-## 5. Run HTTP MCP
+In Codex:
 
-Loopback development:
+```bash
+codex mcp add tailscale -- npx -y @dinglebear/rtailscale mcp
+```
+
+**Over the network.** Start rtailscale, here for this computer only:
 
 ```bash
 TAILSCALE_MCP_HOST=127.0.0.1 npx -y @dinglebear/rtailscale serve
 curl -sf http://127.0.0.1:40040/health
 ```
 
-Shared deployments must configure one of:
+Run the second command in another window. Then connect your app to
+`http://127.0.0.1:40040/mcp`. [Connect an app](mcp/CONNECT.md) has more examples.
 
-- `TAILSCALE_MCP_TOKEN`
-- `TAILSCALE_MCP_AUTH_MODE=oauth`
-- `TAILSCALE_NOAUTH=true` when an upstream gateway already enforces auth
+This way, any program on your computer gets in without a password. Never put a proxy in
+front of it. To let other computers in, read [Keep it safe](GUARDRAILS.md) first.
 
-## 6. Docker
+To run it in a container, see [Run it with Docker](../README.md#run-it-with-docker). For
+the plugin, see [its README](../plugins/tailscale/README.md).
 
-```bash
-cp .env.example .env
-docker compose up -d
-docker compose logs -f
-```
-
-The container exposes MCP on port `40040` by default and uses `/data/.env`.
-Use `docker compose -f docker-compose.prod.yml up -d` with
-`TAILSCALE_IMAGE=ghcr.io/dinglebear-ai/rtailscale:0.2.0` for a pinned published
-Linux amd64 image instead of compiling locally. The image starts directly as
-UID/GID 1000, has no root startup or ownership repair, and reads configuration
-from its `/data` working directory. Prepare your existing volume permissions
-before starting it. Do not copy credentials into the image: use a mounted
-configuration directory or runtime environment variables. The scratch image
-contains no shell; use the application CLI or the dedicated health probe.
-
-## 7. Plugin setup
-
-From this checkout:
+## 4. When something is wrong
 
 ```bash
-claude plugin install plugins/tailscale
+rtailscale setup check
+rtailscale doctor
+rtailscale devices
 ```
 
-The plugin hook calls:
+- `setup check` looks at what is installed on this computer. It wants `rtailscale` on your
+  `PATH`, which npx doesn't do. `rtailscale setup install` does.
+- `doctor` checks your settings and asks Tailscale whether your key works.
+- `devices` gets your devices. The `/health` address only says that rtailscale runs.
 
-```bash
-${CLAUDE_PLUGIN_ROOT}/bin/rtailscale setup plugin-hook
-```
-
-## Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Missing API key | Set `TAILSCALE_API_KEY` in env or `~/.tailscale-mcp/.env`. |
-| HTTP startup refused | Non-loopback binds need bearer auth, OAuth, or `TAILSCALE_NOAUTH=true`. |
-| Stdio client logs JSON errors | Ensure the client command includes `mcp`. |
-| Delete rejected | Set `TAILSCALE_ALLOW_DESTRUCTIVE=true` and pass `confirm=true`. |
+The README lists [the messages you may see](../README.md#when-something-goes-wrong).

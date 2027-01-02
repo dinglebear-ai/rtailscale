@@ -1,113 +1,66 @@
 ![Rtailscale](https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/assets/brand/banner.png)
 
-# tailscale-rmcp
+# rtailscale
 
-Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.
+Lets your AI app look after your Tailscale network: devices, routes, DNS, keys, users and rules.
 
-The server advertises 81 named MCP tools. Each tool has its own input
-schema, including required fields, typed request bodies and confirmation
-rules. See the [API coverage table](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/api-coverage.md)
-for the 37 reads and policy previews, 44 gated writes and 12 exclusions.
+Ask your assistant "which of my devices are offline?", "whose key runs out soon?" or "who
+can reach my server?". It looks the answer up in your Tailscale account. You can ask the
+same things by hand with the `rtailscale` command.
 
-**30-second path:** set `TAILSCALE_API_KEY`, then run
-`npx -y @dinglebear/rtailscale devices --json` -> start loopback HTTP with
-`TAILSCALE_MCP_HOST=127.0.0.1 npx -y @dinglebear/rtailscale serve` -> call `tools/call`
-with `{"name":"tailscale_list_tailnet_devices","arguments":{}}`.
+rtailscale is an MCP server: a program that gives an AI app new tools. MCP is the standard
+that apps such as Claude and Codex use to talk to them.
 
-**Status:** operational RMCP upstream-client server. Named mutations require
-server opt-in and caller confirmation. HTTP MCP supports loopback dev mode, static bearer tokens,
-and Google OAuth through `lab-auth`.
+**It can also change your network, but only if you turn that on.** 44 of its 81 tools
+change something, such as removing a device or replacing your access rules. They refuse to
+work until you allow it. Read [Keep it safe](#keep-it-safe) first.
 
-**Not for:** replacing the Tailscale admin console, bypassing Tailscale account
-permissions, operating multiple unrelated tailnets from one trust boundary,
-storing API keys for callers, arbitrary WireGuard control, or passing Tailscale
-API keys through MCP tool arguments.
+You need a Tailscale account and an API key for it. rtailscale does not replace
+Tailscale's own program or its web page. It looks after one Tailscale network, which
+Tailscale calls a tailnet.
 
 ## Contents
 
-- [Naming](#naming)
-- [Capabilities And Boundaries](#capabilities-and-boundaries)
-- [Install](#install)
-- [Quickstart](#quickstart)
-- [Client Configuration](#client-configuration)
-- [Runtime Surfaces](#runtime-surfaces)
-- [MCP Tool Reference](#mcp-tool-reference)
-- [CLI Reference](#cli-reference)
-- [Configuration](#configuration)
-- [Authentication](#authentication)
-- [Safety And Trust Model](#safety-and-trust-model)
-- [Architecture](#architecture)
-- [Distribution Contract](#distribution-contract)
-- [Development](#development)
-- [Verification](#verification)
-- [Deployment](#deployment)
-- [Troubleshooting](#troubleshooting)
-- [Related Servers](#related-servers)
-- [Documentation](#documentation)
+- [Install it](#install-it)
+- [Try it](#try-it)
+- [Connect it to your AI app](#connect-it-to-your-ai-app)
+- [What it can do](#what-it-can-do)
+- [Use the command line](#use-the-command-line)
+- [Settings](#settings)
+- [Who can use it](#who-can-use-it)
+- [Keep it safe](#keep-it-safe)
+- [Run it with Docker](#run-it-with-docker)
+- [When something goes wrong](#when-something-goes-wrong)
+- [How it works](#how-it-works)
+- [Work on the code](#work-on-the-code)
+- [Names](#names)
+- [Related servers](#related-servers)
+- [More docs](#more-docs)
 - [License](#license)
 
-## Naming
+## Install it
 
-| Surface | This repo |
-|---|---|
-| Repository | `tailscale-rmcp` |
-| Rust crate | `tailscale-rmcp` |
-| Binary / CLI | `rtailscale` |
-| npm package | `@dinglebear/rtailscale` |
-| npm binary aliases | `tailscale-rmcp`, `rtailscale` |
-| MCP tools | `tailscale_*` |
-| Config home | `~/.tailscale-mcp` on hosts, `/data` in containers |
-| Env prefixes | `TAILSCALE_*`, `TAILSCALE_MCP_*`, `TAILSCALE_RMCP_*` for npm launcher controls |
+Pick one way. If you have Node.js, `npx` is the quickest: it downloads rtailscale and
+runs it.
 
-The repo, crate, and npm package use the RMCP family name. The shipped binary is
-`rtailscale` to avoid shadowing the official `tailscale` CLI.
-
-## Capabilities And Boundaries
-
-- List devices and inspect a single device by node ID or legacy numeric device
-  ID.
-- Read subnet routes, API keys, ACL policy, DNS/MagicDNS settings, and tailnet
-  users.
-- Authorize a device for the tailnet.
-- Delete a device only when `TAILSCALE_ALLOW_DESTRUCTIVE=true` and the caller
-  also passes explicit confirmation.
-- Provide setup and doctor commands for local plugin/runtime checks.
-
-| This repo owns | Tailscale owns | Explicitly out of scope |
+| Way | Command | Good for |
 |---|---|---|
-| MCP/CLI projection, request validation, HTTP MCP auth policy, response shaping, setup checks, and destructive gates. | Tailnet state, device identities, ACL semantics, DNS behavior, API key issuance, user membership, and upstream authorization. | Replacing the admin console, storing caller credentials, multi-tailnet tenancy, arbitrary WireGuard control, policy editing beyond exposed actions, and local Tailscale daemon management. |
+| npx | `npx -y @dinglebear/rtailscale --help` | Trying it out, and AI apps on your own computer |
+| Install script | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | A computer without Node.js |
+| Docker | `docker compose -f docker-compose.prod.yml up -d` | One server that several apps share. See [Run it with Docker](#run-it-with-docker) |
+| From source | `cargo build --release` | Working on the code |
+| Claude Code plugin | `claude --plugin-dir ./plugins/tailscale` | Trying the plugin from a copy of this repo. See [Use the plugin](#use-the-plugin) |
 
-## Install
+The ready-made downloads work on Linux (x64), Windows (x64) and Macs with Apple Silicon.
 
-| Path | Command | Best for | Notes |
-|---|---|---|---|
-| npm / npx | `npx -y @dinglebear/rtailscale --help` | Local MCP clients and quick trials. | Downloads the matching `rtailscale` binary from GitHub Releases. |
-| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `rtailscale` for the current Linux x64, Apple Silicon macOS, or Windows x64 host. |
-| Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40040`. |
-| Build from source | `cargo build --release` | Development and audits. | Produces `target/release/rtailscale`. |
-| Plugin | `claude plugin install plugins/tailscale` | Claude Code and Codex plugin manifests from this checkout. | Both start `rtailscale mcp` from PATH and ship the skill. No hooks; see [setup guide](docs/SETUP.md). |
+The install script puts `rtailscale` in `~/.local/bin`. Set `INSTALL_DIR` to use another
+folder, and `TAILSCALE_RMCP_VERSION` to pick a release, such as `v0.2.0`. On Windows it
+needs a Unix shell such as Git Bash. Both the script and npx compare the download with its
+checksum.
 
-### npm / npx
+### Build it from source
 
-Run the stdio MCP server or CLI without a manual binary install:
-
-```bash
-npx -y @dinglebear/rtailscale --help
-npx -y @dinglebear/rtailscale mcp
-npx -y @dinglebear/rtailscale devices --json
-```
-
-The npm package downloads `rtailscale` during `postinstall`. Override download
-behavior only when testing packaging:
-
-| Variable | Purpose |
-|---|---|
-| `TAILSCALE_RMCP_SKIP_DOWNLOAD=1` | Skip postinstall binary download. |
-| `TAILSCALE_RMCP_VERSION` or `TAILSCALE_RMCP_BINARY_VERSION` | Select the GitHub Release tag. |
-| `TAILSCALE_RMCP_REPO` | Select the GitHub repo used for release downloads. |
-| `TAILSCALE_RMCP_RELEASE_BASE_URL` | Select a custom release base URL. |
-
-### Build From Source
+You need Rust 1.99.1 or newer.
 
 ```bash
 git clone https://github.com/dinglebear-ai/rtailscale
@@ -116,63 +69,60 @@ cargo build --release
 ./target/release/rtailscale --help
 ```
 
-Minimum supported Rust version: 1.99.1 (RMCP 3.17.1, reqwest 0.13, JSON Schema 0.68).
+To use it from anywhere, run `./target/release/rtailscale setup install`. It copies
+rtailscale into `~/.local/bin`.
 
-## Quickstart
+## Try it
 
-### 1. Get A Tailscale API Key
+### 1. Create an API key
 
-Create an API key at
-<https://login.tailscale.com/admin/settings/keys>. Use the minimum capability
-needed for the actions you plan to expose.
+Open [Keys](https://login.tailscale.com/admin/settings/keys) in Tailscale's admin console
+and create an API access token. It starts with `tskey-api-`. Whoever has it can do what you
+can do in Tailscale, so keep it secret.
 
-### 2. Configure The Tailnet
+### 2. Give it to rtailscale
 
 ```bash
 export TAILSCALE_API_KEY="tskey-api-..."
-export TAILSCALE_TAILNET="-"          # personal, or "example.com" for orgs
 ```
 
-Every Tailscale account belongs to a tailnet. `TAILSCALE_TAILNET=-` targets the
-default personal tailnet; organization tailnets usually use the org domain.
+Without more, rtailscale uses the network that the key belongs to. To name it, set
+`TAILSCALE_TAILNET`, for example to `example.com`.
 
-### 3. Run A Safe CLI Call
+### 3. Ask for your devices
 
 ```bash
-npx -y @dinglebear/rtailscale devices --json
+npx -y @dinglebear/rtailscale devices
+npx -y @dinglebear/rtailscale users
 ```
 
-### 4. Start Loopback HTTP MCP
+Both only read.
+
+## Connect it to your AI app
+
+There are 2 ways to connect:
+
+- **On the same computer (stdio).** The app starts rtailscale itself and talks to it
+  directly. This is the simplest way.
+- **Over the network (HTTP).** You start rtailscale once, and one or more apps connect to
+  its address.
+
+### Claude Code, on the same computer
 
 ```bash
-TAILSCALE_MCP_HOST=127.0.0.1 npx -y @dinglebear/rtailscale serve
+claude mcp add tailscale \
+  -e TAILSCALE_API_KEY=tskey-api-... \
+  -- npx -y @dinglebear/rtailscale mcp
 ```
 
-In another shell:
-
-```bash
-curl -sf http://127.0.0.1:40040/health
-```
-
-### 5. Make A First MCP Call
-
-```bash
-curl -s -X POST http://127.0.0.1:40040/mcp \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tailscale_list_tailnet_devices","arguments":{}}}'
-```
-
-## Client Configuration
-
-### Claude Code Stdio
+Or put it in a project's `.mcp.json`. Don't commit that file with a real key in it:
 
 ```json
 {
   "mcpServers": {
     "tailscale": {
       "command": "npx",
-      "args": ["-y", "tailscale-rmcp", "mcp"],
+      "args": ["-y", "@dinglebear/rtailscale", "mcp"],
       "env": {
         "TAILSCALE_API_KEY": "tskey-api-...",
         "TAILSCALE_TAILNET": "-"
@@ -182,7 +132,23 @@ curl -s -X POST http://127.0.0.1:40040/mcp \
 }
 ```
 
-### Claude Code HTTP
+### Claude Code, over the network
+
+Start rtailscale first. This version only answers apps on the same computer, and needs no
+password:
+
+```bash
+TAILSCALE_MCP_HOST=127.0.0.1 npx -y @dinglebear/rtailscale serve
+```
+
+Check that it runs, then connect to it:
+
+```bash
+curl -sf http://127.0.0.1:40040/health
+claude mcp add --transport http tailscale http://127.0.0.1:40040/mcp
+```
+
+If rtailscale asks for a password, send it along:
 
 ```json
 {
@@ -198,18 +164,26 @@ curl -s -X POST http://127.0.0.1:40040/mcp \
 }
 ```
 
-### Codex / Labby Gateway
+### Codex
 
-Register Tailscale through Labby as an HTTP upstream when sharing one
-long-running server, or run it directly as stdio for local-only use.
+```bash
+codex mcp add tailscale -- npx -y @dinglebear/rtailscale mcp
+```
+
+Or in Codex's `config.toml`:
 
 ```toml
 [mcp_servers.tailscale]
 command = "npx"
-args = ["-y", "tailscale-rmcp", "mcp"]
+args = ["-y", "@dinglebear/rtailscale", "mcp"]
 ```
 
-### Generic MCP JSON
+Codex doesn't pass all your environment variables on. The simplest way is to put
+`TAILSCALE_API_KEY` in `~/.tailscale-mcp/.env`, which rtailscale reads itself.
+
+### Other apps
+
+Most apps accept settings like these, with rtailscale installed on your computer:
 
 ```json
 {
@@ -222,294 +196,410 @@ args = ["-y", "tailscale-rmcp", "mcp"]
 }
 ```
 
-Do not put `TAILSCALE_API_KEY`, OAuth secrets, passwords, SSH keys, or upstream
-bearer tokens in MCP tool arguments. Use env, config files, or the MCP client's
-secret storage. MCP callers never provide credentials, tokens, keys, or secrets
-as action arguments.
+To share one rtailscale between several apps, you can also add it to
+[Labby](https://github.com/dinglebear-ai/labby) as an HTTP server.
 
-## Runtime Surfaces
+### Use the plugin
 
-| Surface | Status | Entry point | Purpose |
-|---|---:|---|---|
-| MCP stdio | Supported | `rtailscale mcp`, `npx -y @dinglebear/rtailscale mcp` | Local child-process MCP clients. |
-| MCP HTTP | Supported | `rtailscale serve`, `POST /mcp` | Streamable HTTP MCP for local or shared server deployments. |
-| CLI | Supported | `rtailscale <command>` | Scriptable parity and debugging. |
-| REST API | Not shipped | N/A | Tailscale already owns the REST API. |
-| Web UI | Not shipped | N/A | Tailscale already owns the admin console. |
+The plugin adds the tools, and a skill that teaches your assistant to use them well. It
+needs `rtailscale` on your `PATH`.
 
-## MCP Tool Reference
+From a copy of this repo, `claude --plugin-dir ./plugins/tailscale` starts Claude Code with
+it. Use the plugin or add the server by hand, not both, or you get every tool twice. The
+[plugin's README](plugins/tailscale/README.md) has more.
 
-Call a tool by name. No `action` argument is needed. Examples:
+### Without an app
+
+You can call a tool by hand to see what it returns:
+
+```bash
+curl -s -X POST http://127.0.0.1:40040/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tailscale_list_tailnet_devices","arguments":{}}}'
+```
+
+## What it can do
+
+There is one tool for each thing Tailscale can do, 81 in all. 37 only read, or show what a
+change to your access rules would do. 44 change something.
+
+| About | You can see | You can change, once you allow it |
+|---|---|---|
+| Devices | All devices, one device, its routes | Name, tags, routes, address and key. Approve or remove a device |
+| Security checks (posture) | What is known about a device, and the services that supply it | Your own details about a device. Remove a service |
+| DNS | Name servers, search domains, MagicDNS, split DNS | All of these |
+| Access rules | The policy file, and who a rule would let in | The policy file, after a test |
+| Users and invites | Users and open invites | Roles. Approve, suspend, restore or remove users. Send, resend or delete invites |
+| Keys and apps | The keys and OAuth apps in your network, without their secrets | Edit or delete them |
+| Services, webhooks, contacts, settings | Everything, without webhook secrets | Edit them. Delete services and webhooks |
+| Logs | Who changed what, network traffic, log streaming | Stop log streaming |
+
+[The full list](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/api-coverage.md)
+names every tool and what it needs.
+
+### Tools you will use most
+
+| Tool | What you get | What it needs |
+|---|---|---|
+| `tailscale_list_tailnet_devices` | All devices in your network | |
+| `tailscale_get_device` | One device | `deviceId`. Add `"fields":"all"` for everything |
+| `tailscale_list_device_routes` | The routes a device offers to others | `deviceId` |
+| `tailscale_list_users` | The people in your network | Can take `role` and more |
+| `tailscale_get_dns_configuration` | All DNS settings | |
+| `tailscale_get_policy_file` | Your access rules, and their `etag` | |
+| `tailscale_list_tailnet_keys` | The keys in your network | `all`: `true` for everyone's keys, `false` for only yours |
+
+Each tool tells your app what it needs. A call looks like this:
 
 ```json
 {"name":"tailscale_get_device","arguments":{"deviceId":"n1234abc","fields":"all"}}
 ```
 
+You find a `deviceId` in the list of devices. Both the newer IDs, such as `n1234abc`, and
+the older ones, which are only digits, work.
+
+### Change something
+
+Three things must be true before a tool changes your network:
+
+1. rtailscale runs with `TAILSCALE_ALLOW_DESTRUCTIVE=true`.
+2. The call says `confirm: true`.
+3. With a password or sign-in, the app has the permission `tailscale:admin`.
+
+What you want to change goes in `body`:
+
 ```json
-{"name":"tailscale_list_users","arguments":{"role":"member"}}
+{"name":"tailscale_set_device_name","arguments":{"deviceId":"n1234abc","body":{"name":"media-server"},"confirm":true}}
 ```
 
-For inputs, use `tools/list` or the `tailscale://schema/mcp-tool` resource.
-Path IDs and query parameters are top-level fields. Use `body` for JSON request
-content. The configured tailnet is fixed. Policy writes require `ifMatch`
-from the `etag` returned by `tailscale_get_policy_file`. Use JSON, not HuJSON.
-Invite creation requires email; invite links and webhook secrets are filtered.
+To change your access rules, read them with `tailscale_get_policy_file` first. Pass the
+`etag` you got as `ifMatch`, so that you can't overwrite a change someone else made in the
+meantime. Write the rules as plain JSON, not as HuJSON, the kind with comments. Try them
+with `tailscale_validate_and_test_policy_file` before you save them.
 
-**Upgrade note:** `TAILSCALE_ALLOW_DESTRUCTIVE=true` now enables all named
-mutations. Review existing deployments before upgrading. Every named write
-also requires `confirm: true` and, in scoped HTTP mode, `tailscale:admin`.
-Check the upstream permissions of the configured API key separately.
-Read operations and policy previews use `tailscale:read`.
+**If you update from an older version:** `TAILSCALE_ALLOW_DESTRUCTIVE=true` used to allow
+only removing a device. It now turns on all 44 tools that change something. Check where you
+have set it before you update.
 
-### Legacy calls
+### What it leaves out
 
-Existing clients may still call `tailscale` directly with the following
-actions and original gates. It is no longer advertised in `tools/list`.
+12 things can only be done in Tailscale's admin console, such as creating keys or deleting
+a whole network. They would give secrets to your AI app, need secrets from it, or can't be
+undone. [The list](https://github.com/dinglebear-ai/rtailscale/blob/main/docs/api-coverage.md#console-only-operations)
+says why for each one.
 
-### Read Actions
+rtailscale also doesn't start, stop or set up Tailscale on your computer. Tailscale's own
+`tailscale` command does that.
 
-| Action | Description | Required params | Optional params |
-|---|---|---|---|
-| `devices` | List all devices in the tailnet. | none | none |
-| `device` | Return one device. | `id` | none |
-| `device_routes` | Return subnet routes for one device. | `id` | none |
-| `keys` | List API keys in the tailnet. | none | none |
-| `acl` | Return ACL policy JSON. | none | none |
-| `dns` | Return DNS nameservers, search paths, and MagicDNS preferences. | none | none |
-| `users` | List tailnet users. | none | none |
-| `help` | Return built-in action documentation. | none | none |
+### Also there
 
-### Write Actions
+rtailscale offers a ready-made prompt, `network_status`, that asks for an overview of your
+network. Apps can read the description of every tool at `tailscale://schema/mcp-tool`.
 
-| Action | Description | Required params | Optional params |
-|---|---|---|---|
-| `authorize_device` | Approve a device for the tailnet. | `id` | none |
+The older tool `tailscale` takes the name of an action. It still works for apps that were
+set up with it, but it is no longer listed. Use the separate tools for anything new. [Older
+calls](docs/mcp/TOOLS.md#the-older-tailscale-tool) has its actions.
 
-### Destructive Actions
+## Use the command line
 
-| Action | Description | Required params | Optional params |
-|---|---|---|---|
-| `delete_device` | Permanently remove a device. | `id`, `confirm=true` | none |
+```bash
+rtailscale devices                      # all devices
+rtailscale device <id>                  # one device
+rtailscale routes <device-id>           # the routes a device offers
+rtailscale users                        # people in your network
+rtailscale keys                         # keys in your network
+rtailscale acl                          # your access rules
+rtailscale dns                          # DNS settings
+rtailscale authorize <device-id>        # approve a device. Works at once, without asking
+rtailscale delete-device <device-id> --confirm   # remove a device for good
 
-Device IDs may be stable node IDs such as `n1234abc` or legacy numeric device
-IDs. Discover IDs through the read-only device list first.
+rtailscale serve                        # start the server on port 40040
+rtailscale mcp                          # for an app that starts rtailscale itself (stdio)
+rtailscale doctor [--json]              # check your settings and the connection
+rtailscale setup check [--json]         # look only: is everything in place?
+rtailscale setup repair [--json]        # create the settings folder and file
+rtailscale setup install                # copy rtailscale into ~/.local/bin
+rtailscale setup plugin-hook [--no-repair] [--json]
+```
 
-## CLI Reference
+`delete-device` also needs `TAILSCALE_ALLOW_DESTRUCTIVE=true`. `rtailscale` without a
+command starts the server too.
 
-The CLI and named tools call the same service layer:
+You can run every tool by its name, with what it needs as JSON:
 
 ```bash
 rtailscale api tailscale_get_dns_configuration '{}'
 rtailscale api tailscale_get_device '{"deviceId":"n1234abc"}'
-rtailscale devices [--json]
-rtailscale device <id> [--json]
-rtailscale routes <device-id> [--json]
-rtailscale keys [--json]
-rtailscale acl [--json]
-rtailscale dns [--json]
-rtailscale users [--json]
-rtailscale authorize <device-id> [--json]
-rtailscale delete-device <device-id> --confirm [--json]
-rtailscale doctor [--json]
-rtailscale setup check [--json]
-rtailscale setup repair [--json]
-rtailscale setup plugin-hook [--no-repair] [--json]
-rtailscale serve            # HTTP MCP (also the no-argument default)
-rtailscale mcp              # stdio MCP
 ```
 
-All commands currently print JSON. `--json` is accepted for parity with the rest
-of the RMCP family.
+The answers are always JSON. You can add `--json`, but it changes nothing, except for
+`doctor` and `setup`.
 
-## Configuration
+`setup plugin-hook` is left from an older plugin. It copies rtailscale into `~/.local/bin`,
+runs the check, and repairs if that is needed. With `--no-repair` it only looks.
 
-Host installs read `~/.tailscale-mcp/.env` before loading config. Containers
-read `/data/.env`. Process environment overrides both.
+## Settings
 
-| Variable | Default | Purpose |
+rtailscale reads its settings from environment variables. To keep them in a file, put them
+in `~/.tailscale-mcp/.env`, or `/data/.env` in a container, one `NAME=value` per line. A
+variable that is already set wins over that file.
+
+Settings can also go in a `config.toml` in the folder you start rtailscale from.
+Environment variables and the `.env` file win over it. See
+[`config.example.toml`](config.example.toml) and [the settings page](docs/CONFIG.md).
+
+### Tailscale
+
+| Setting | Default | What it is |
 |---|---|---|
-| `TAILSCALE_API_KEY` | unset | Tailscale API key. |
-| `TAILSCALE_TAILNET` | `-` | Tailnet: org domain or `-` for personal. |
-| `TAILSCALE_ALLOW_DESTRUCTIVE` | `false` | Enable named mutations and legacy device deletion. |
-| `TAILSCALE_MCP_HOST` | `0.0.0.0` | HTTP bind host. |
-| `TAILSCALE_MCP_PORT` | `40040` | HTTP bind port. |
-| `TAILSCALE_MCP_SERVER_NAME` | `tailscale-rmcp` | Advertised MCP server name. |
-| `TAILSCALE_MCP_NO_AUTH` | `false` | Disable auth only for loopback development. |
-| `TAILSCALE_MCP_TOKEN` | unset | Static bearer token for HTTP MCP. |
-| `TAILSCALE_NOAUTH` | `false` | Trust an upstream gateway to enforce auth. |
-| `TAILSCALE_MCP_AUTH_MODE` | `bearer` | `bearer` or `oauth`. |
-| `TAILSCALE_MCP_PUBLIC_URL` | unset | Public URL for OAuth discovery. |
-| `TAILSCALE_MCP_GOOGLE_CLIENT_ID` | unset | Google OAuth client ID. |
-| `TAILSCALE_MCP_GOOGLE_CLIENT_SECRET` | unset | Google OAuth client secret. |
-| `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` | unset | Admin email for OAuth bootstrap. |
-| `TAILSCALE_MCP_ALLOWED_HOSTS` | unset | Extra accepted Host header values. |
-| `TAILSCALE_MCP_ALLOWED_ORIGINS` | unset | Extra accepted CORS origins. |
-| `TAILSCALE_MCP_HOME` | platform appdata | Override the config/log home used by `setup` and file logging. |
+| `TAILSCALE_API_KEY` | empty | The API key from step 1 |
+| `TAILSCALE_TAILNET` | `-` | Your network's name, such as `example.com`. `-` is the one your key belongs to |
+| `TAILSCALE_ALLOW_DESTRUCTIVE` | `false` | `true` lets tools change your network, and remove devices |
 
-The Tailscale API base URL is not configurable; it is fixed at
-`https://api.tailscale.com/api/v2` in `src/tailscale.rs`.
+### The server
 
-## Authentication
+These matter when you run `rtailscale serve`.
 
-Stdio MCP runs as a local trusted child process and does not use HTTP auth.
-
-HTTP MCP auth policy:
-
-| State | Condition | Behavior |
+| Setting | Default | What it is |
 |---|---|---|
-| Loopback dev | `TAILSCALE_MCP_HOST` starts with `127.` or auth is explicitly disabled on loopback | Local unauthenticated development is allowed. |
-| Mounted bearer | Non-loopback with `TAILSCALE_MCP_TOKEN` | Requires `Authorization: Bearer <token>` and action scopes. |
-| Mounted OAuth | `TAILSCALE_MCP_AUTH_MODE=oauth` | Uses Google OAuth/JWT through `lab-auth`. |
-| Trusted gateway | `TAILSCALE_NOAUTH=true` | Assumes a reverse proxy or gateway already enforced auth. |
+| `TAILSCALE_MCP_HOST` | `0.0.0.0` | Where it listens. `0.0.0.0` is every network, `127.0.0.1` is only this computer |
+| `TAILSCALE_MCP_PORT` | `40040` | The port it listens on |
+| `TAILSCALE_MCP_TOKEN` | empty | The password apps must send to use rtailscale |
+| `TAILSCALE_MCP_NO_AUTH` | `false` | `true` turns the password check off |
+| `TAILSCALE_NOAUTH` | `false` | `true` lets rtailscale start on a network without a password. See [Who can use it](#who-can-use-it) |
+| `TAILSCALE_MCP_ALLOWED_HOSTS` | empty | The names or addresses other computers use to reach rtailscale, separated by commas, such as `192.168.1.5,myserver`. Without it only `localhost` and the public address work |
+| `TAILSCALE_MCP_ALLOWED_ORIGINS` | empty | Extra websites that may call rtailscale from a browser, separated by commas |
+| `TAILSCALE_MCP_SERVER_NAME` | `tailscale-rmcp` | The name it gives to apps and in its log |
+| `TAILSCALE_MCP_HOME` | `~/.tailscale-mcp` | Another settings folder. Only `rtailscale setup` reads it |
+| `RUST_LOG` | `info` for the server, `warn` otherwise | How much rtailscale writes to its log |
 
-Non-loopback HTTP startup is rejected unless bearer auth, OAuth, or
-`TAILSCALE_NOAUTH=true` is configured.
+### Sign-in with Google
 
-## Safety And Trust Model
+These matter when you set `TAILSCALE_MCP_AUTH_MODE=oauth`. The
+[sign-in page](docs/OAUTH.md) has the steps and more settings.
 
-- Tailscale API keys are loaded from config/env only.
-- MCP callers select actions and IDs, not upstream credentials.
-- `delete_device` has a two-key interlock:
-  `TAILSCALE_ALLOW_DESTRUCTIVE=true` on the server and caller-provided
-  `confirm=true`.
-- Missing IDs and unknown actions fail before upstream calls.
-- Non-loopback HTTP deployments must use bearer auth, OAuth, or a trusted
-  authenticated gateway.
-- This bridge does not sandbox Tailscale itself. Tailscale remains responsible
-  for API permissions and tailnet state changes.
+| Setting | Default | What it is |
+|---|---|---|
+| `TAILSCALE_MCP_AUTH_MODE` | `bearer` | `oauth` turns on sign-in with Google |
+| `TAILSCALE_MCP_PUBLIC_URL` | empty | The address people use to reach rtailscale |
+| `TAILSCALE_MCP_GOOGLE_CLIENT_ID` | empty | The client ID from Google |
+| `TAILSCALE_MCP_GOOGLE_CLIENT_SECRET` | empty | The client secret from Google |
+| `TAILSCALE_MCP_TOKEN_ENCRYPTION_KEY` | empty | Required. 64 hex digits: create them with `openssl rand -hex 32`, store them with your secrets and don't change them |
+| `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` | empty | The first Google account that may sign in |
+| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | `/data/auth.db` | Where sign-ins are stored. Without Docker, choose a path you can write to |
+| `TAILSCALE_MCP_AUTH_KEY_PATH` | `/data/auth-jwt.pem` | The key that signs them. Without Docker, choose a path you can write to |
 
-## Architecture
+### npm package
+
+You only need these to test the package itself.
+
+| Setting | What it does |
+|---|---|
+| `TAILSCALE_RMCP_SKIP_DOWNLOAD=1` | Skips the download during install |
+| `TAILSCALE_RMCP_VERSION` or `TAILSCALE_RMCP_BINARY_VERSION` | Picks the release to download |
+| `TAILSCALE_RMCP_REPO` | Downloads from another GitHub repo |
+| `TAILSCALE_RMCP_RELEASE_BASE_URL` | Downloads from another address |
+
+## Who can use it
+
+Anyone who can reach rtailscale can see your network, and change it if you allowed that.
+Decide who that is:
+
+| How you run it | Who gets in |
+|---|---|
+| `rtailscale mcp` | The app that started it. It runs as you |
+| `TAILSCALE_MCP_HOST=127.0.0.1` | Any program on this computer, without a password. This is so even if you set `TAILSCALE_MCP_TOKEN` |
+| `TAILSCALE_MCP_TOKEN` is set | Apps that send the header `Authorization: Bearer <token>` |
+| `TAILSCALE_MCP_AUTH_MODE=oauth` | People who sign in with an allowed Google account. `TAILSCALE_MCP_TOKEN` no longer works then |
+| `TAILSCALE_NOAUTH=true` and `TAILSCALE_MCP_NO_AUTH=true` | Everyone who can reach it. Only do this behind a proxy that asks for a password itself |
+
+rtailscale listens on every network unless you set `TAILSCALE_MCP_HOST`. It won't start
+that way without a password or sign-in. `TAILSCALE_NOAUTH=true` lets it start without one,
+but every call is then refused until you also set `TAILSCALE_MCP_NO_AUTH=true`.
+
+With a password or sign-in there are 2 permissions. `tailscale:read` is enough to look.
+The tools that change your network need `tailscale:admin`, which also allows looking.
+`TAILSCALE_MCP_TOKEN` gives both, so treat it like an admin password. On your own computer
+without a password, permissions are not checked.
+
+## Keep it safe
+
+- Leave `TAILSCALE_ALLOW_DESTRUCTIVE` off unless you need it. Without it, none of the 44
+  tools that change something work.
+- There is no undo. A wrong change to your access rules, DNS or routes can lock you out of
+  your own devices. Check the device and the change before you say yes.
+- Two older ways to approve a device work even when changes are off: the command
+  `rtailscale authorize`, and the action `authorize_device` of the older `tailscale` tool.
+- Keep API keys and passwords in environment variables, the `.env` file or your AI app's
+  secret storage. Never pass them as input to a tool.
+- Tailscale decides what the API key may do. rtailscale can't make a key safer than it is.
+- Before you open rtailscale to other computers, set a password and put a reverse proxy
+  with TLS (an `https://` address) in front of it. Never put a proxy in front of an
+  rtailscale that listens on `127.0.0.1`: everyone who reaches the proxy gets in without a
+  password.
+
+Use one rtailscale for one network. It doesn't keep several people's networks apart.
+
+## Run it with Docker
+
+You need the files of this repo and Docker, on a Linux computer with an x64 processor.
+
+1. Copy `.env.example` to `.env`. Set `TAILSCALE_API_KEY` and a long random
+   `TAILSCALE_MCP_TOKEN`: `openssl rand -hex 32` makes one.
+2. Say where the container should listen. The two addresses under `ports` in
+   `docker-compose.prod.yml` are from another setup, and Docker can't start with them on
+   your computer. Put your own there. For this computer only, use this one line:
+
+   ```yaml
+   ports:
+     - "127.0.0.1:40040:40040/tcp"
+   ```
+
+   To let other computers in, use this computer's own address instead of `127.0.0.1`. Also
+   add that address to `TAILSCALE_MCP_ALLOWED_HOSTS` in `.env`, such as `192.168.1.5`, or
+   rtailscale refuses them.
+3. Create the Docker network once, and the folder for its data. The container runs as user
+   and group 1000, so they must be able to write to it. It never changes the owner of your
+   files.
+
+   ```bash
+   docker network create tailscale-rmcp
+   install -d -m 700 "$HOME/.tailscale-mcp"
+   ```
+
+4. Start it, and check it at the address you chose:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d
+   curl -sf http://127.0.0.1:40040/health
+   ```
+
+Leave `TAILSCALE_MCP_PORT` out of `.env` here: the container expects port `40040`. For
+another port, change the first `40040` in the line above.
+
+To stay on one version, set `TAILSCALE_IMAGE`, for example to
+`ghcr.io/dinglebear-ai/rtailscale:0.2.0`. `latest` moves with each release.
+
+`/health` says that rtailscale runs. It doesn't ask Tailscale. Use `rtailscale devices` or
+a tool for that.
+
+The image holds only rtailscale, a small health check and the certificates it needs. It has
+no shell and none of your keys.
+
+`docker compose up -d` builds the image from your copy of the code instead. It uses the
+same `ports`.
+
+## When something goes wrong
+
+Start with `rtailscale doctor`. It checks your settings and the connection. Three of its
+warnings can be ignored: a missing `config.toml`, because that file is optional,
+"'tailscale' not found in PATH", because rtailscale doesn't need a program of that name,
+and "Binary name conflict", because this program is called `rtailscale`.
+
+| What you see | Why | What to do |
+|---|---|---|
+| `TAILSCALE_API_KEY` is missing | rtailscale doesn't have your key | Set it as an environment variable or in `~/.tailscale-mcp/.env` |
+| Tailscale refuses the key | It has run out, was deleted or may not do this | Create a new one in Tailscale's admin console |
+| `is TAILSCALE_API_URL correct?` | Tailscale can't be reached | Check your internet connection. There is no setting of that name |
+| `Refusing to bind MCP server...` | rtailscale won't start without a password | Set `TAILSCALE_MCP_TOKEN`, or `TAILSCALE_MCP_HOST=127.0.0.1` for this computer only |
+| `missing bearer token` or `invalid bearer token` from `/mcp` | The password is missing or wrong | Compare `TAILSCALE_MCP_TOKEN` with the header your app sends |
+| `Host header is not allowed` | You use a name or address that rtailscale doesn't know | Add it to `TAILSCALE_MCP_ALLOWED_HOSTS` |
+| `mutations disabled` | Changes are off | Set `TAILSCALE_ALLOW_DESTRUCTIVE=true` and restart, if you want to allow all changes |
+| `confirm=true is required` | The call didn't confirm the change | Check what will change, then add `confirm: true` |
+| Your app hangs or reports broken JSON | It started the HTTP server instead | Make the app run `rtailscale mcp`, not `rtailscale` |
+| The port is in use | Something else listens on `40040` | Stop it, or set `TAILSCALE_MCP_PORT` |
+
+## How it works
 
 ```text
-TailscaleClient  (src/tailscale.rs)  REST transport and API error handling
-       |
-TailscaleService (src/app.rs)        action behavior and destructive gates
-       |
-MCP shim         (src/mcp.rs)        JSON args -> service -> Value
-CLI shim         (src/cli.rs)        argv -> service -> stdout
+Catalog           (src/catalog.json)    every tool, what it needs, and whether it changes something
+      |
+TailscaleClient   (src/tailscale.rs)    calls to Tailscale's web API, and its errors
+      |
+TailscaleService  (src/app.rs)          what each call does, and the checks before a change
+      |
+MCP shim          (src/mcp/tools.rs)    JSON args -> service -> Value
+CLI shim          (src/cli.rs)          argv -> service -> stdout
 ```
 
-## Distribution Contract
+The app and the command line use the same `TailscaleService`, so they follow the same
+rules. It always calls `https://api.tailscale.com/api/v2`.
 
-- `Cargo.toml`, `Cargo.lock`, `packages/tailscale-rmcp/package.json`,
-  `.release-please-manifest.json`, and `server.json` must agree on the released
-  version.
-- GitHub Releases publish the `rtailscale` binary consumed by the npm launcher.
-- The npm package name is `@dinglebear/rtailscale`; binary aliases are
-  `tailscale-rmcp` and `rtailscale`.
-- Container releases publish scanned Linux amd64 images to
-  `ghcr.io/dinglebear-ai/rtailscale:<version>` (see `docker-compose.prod.yml`).
-  The non-root image contains a statically linked musl binary and a dependency-free liveness probe in a
-  scratch runtime without a shell or package manager.
-  Release publication requires isolated runtime smoke, locked dependency audit,
-  and vulnerability/secret scanning before registry login and push.
-- `plugins/tailscale/.mcp.json` must launch `rtailscale mcp` so
-  stdio clients start the MCP transport rather than the HTTP server.
-- `plugins/tailscale/` ships no Claude Code hooks; `scripts/validate-plugin-layout.sh`
-  fails if a `hooks/` directory reappears.
-- The root README is curated. Source of truth for action behavior and config
-  defaults is `src/`, plus the package, plugin, and registry manifests.
+The server answers at `/mcp`, where AI apps connect, and `/health`, which never needs a
+password. Tailscale already has a web page and a web API, so rtailscale adds neither.
 
-## Development
+## Work on the code
 
 ```bash
 cargo fmt --check
-cargo test
 cargo clippy -- -D warnings
+cargo test
 cargo build --release
 npm --prefix packages/tailscale-rmcp run check
-```
-
-## Verification
-
-```bash
 just validate-plugin
-npm --prefix packages/tailscale-rmcp run check
-cargo check
-cargo test
-git diff --check
 ```
 
-Runtime smoke:
+None of these need a Tailscale account.
 
-```bash
-TAILSCALE_API_KEY=tskey-api-... \
-TAILSCALE_TAILNET=- \
-rtailscale devices --json
-```
+### Files that change together
 
-HTTP smoke:
+- `Cargo.toml`, `Cargo.lock`, `packages/tailscale-rmcp/package.json`,
+  `.release-please-manifest.json` and `server.json` must have the same version.
+- A GitHub release holds the program that the npm package downloads.
+- Docker images are at `ghcr.io/dinglebear-ai/rtailscale:<version>`. An image is only
+  published after it has started on its own, its libraries have no known security problem
+  and a scan found no weak spots or secrets.
+- The plugin must start `rtailscale mcp`, not the HTTP server.
+- `plugins/tailscale/` has no hooks. `scripts/validate-plugin-layout.sh` fails if a
+  `hooks/` folder comes back.
+- This README is written by hand and copied into the npm package: run
+  `node packages/tailscale-rmcp/scripts/sync-readme.js` after you change it.
 
-```bash
-TAILSCALE_MCP_HOST=127.0.0.1 rtailscale serve
-curl -sf http://127.0.0.1:40040/health
-```
+## Names
 
-## Deployment
+The project has a few names, on purpose:
 
-Use loopback for local development:
-
-```bash
-TAILSCALE_MCP_HOST=127.0.0.1 rtailscale serve
-```
-
-Use the published image for shared HTTP deployment, or build locally with
-`docker compose up -d`. Set credentials in an untracked `.env`:
-
-```bash
-cp .env.example .env
-install -d -m 700 "$HOME/.tailscale-mcp"
-TAILSCALE_IMAGE=ghcr.io/dinglebear-ai/rtailscale:0.2.0 docker compose -f docker-compose.prod.yml up -d
-```
-
-The container runs as UID/GID 1000 from process start. Ensure the existing
-bind-mounted data directory and its configuration are accessible and writable
-to that identity before restarting. The image does not run as root or change
-host volume ownership. A named volume is also supported. Pin a version or
-registry digest instead of relying on the mutable `latest` tag.
-
-When binding to a non-loopback address, configure `TAILSCALE_MCP_TOKEN`,
-`TAILSCALE_MCP_AUTH_MODE=oauth`, or `TAILSCALE_NOAUTH=true` behind an
-authenticated gateway.
-
-## Troubleshooting
-
-| Symptom | Check |
+| What | Name |
 |---|---|
-| `TAILSCALE_API_KEY` is missing | Set it in env or `~/.tailscale-mcp/.env`. |
-| Device calls return unauthorized | Refresh the API key in Tailscale admin settings. |
-| HTTP `/mcp` returns unauthorized | Set `TAILSCALE_MCP_TOKEN` and send `Authorization: Bearer <token>`. |
-| Stdio client hangs or logs JSON errors | Ensure client config runs `tailscale-rmcp mcp`, not the default HTTP server mode. |
-| `delete_device` is rejected | Set `TAILSCALE_ALLOW_DESTRUCTIVE=true` server-side and pass `confirm=true` after verifying the target. |
-| Port conflict | Set `TAILSCALE_MCP_PORT` or stop the process already using `40040`. |
+| Repository | `dinglebear-ai/rtailscale` |
+| Command | `rtailscale`, so that it doesn't clash with Tailscale's own `tailscale` |
+| npm package | `@dinglebear/rtailscale`, with the commands `rtailscale` and `tailscale-rmcp` |
+| Rust package | `tailscale-rmcp` |
+| MCP registry | `ai.dinglebear/rtailscale` |
+| Tools | `tailscale_*` |
+| Settings folder | `~/.tailscale-mcp`, or `/data` in containers |
+| Settings | `TAILSCALE_*`, `TAILSCALE_MCP_*`, and `TAILSCALE_RMCP_*` for the npm package |
 
-## Related Servers
+## Related servers
 
-- [soma](https://github.com/dinglebear-ai/soma) - RMCP runtime and scaffold for provider-backed MCP servers.
-- [unifi-rmcp](https://github.com/dinglebear-ai/runifi) - UniFi controller REST API bridge.
-- [unraid](https://github.com/dinglebear-ai/unraid) - Unraid monorepo; `unraid-rs/` is the GraphQL bridge for NAS and server management.
-- [apprise-rmcp](https://github.com/dinglebear-ai/rapprise) - Apprise notification fan-out bridge for many delivery backends.
-- [gotify-rmcp](https://github.com/dinglebear-ai/rgotify) - Gotify push notification bridge for sends, messages, apps, and clients.
-- [arcane-rmcp](https://github.com/dinglebear-ai/rarcane) - Arcane Docker management bridge for containers and related resources.
-- [yarr](https://github.com/dinglebear-ai/yarr) - Media-stack bridge for Sonarr, Radarr, Prowlarr, Plex, and related services.
-- [ytdl-rmcp](https://github.com/dinglebear-ai/rytdl) - Media download and metadata workflow server.
-- [synapse-rmcp](https://github.com/dinglebear-ai/synapse) - Local Synapse workflow server for scout and flux actions.
-- [cortex](https://github.com/dinglebear-ai/cortex) - Syslog and homelab log aggregation MCP server.
-- [axon](https://github.com/dinglebear-ai/axon) - RAG, crawl, scrape, extract, and semantic search project.
-- [labby](https://github.com/dinglebear-ai/labby) - Homelab control plane and MCP gateway project.
-- [lumen](https://github.com/dinglebear-ai/lumen) - Local semantic code search MCP server.
+More MCP servers from Dinglebear:
 
-## Documentation
+- [labby](https://github.com/dinglebear-ai/labby): puts all your MCP servers behind one address.
+- [rapprise](https://github.com/dinglebear-ai/rapprise): sends notifications through Apprise, to Slack, email, Telegram and many more.
+- [rgotify](https://github.com/dinglebear-ai/rgotify): sends push notifications through Gotify.
+- [runifi](https://github.com/dinglebear-ai/runifi): looks after a UniFi network.
+- [unraid](https://github.com/dinglebear-ai/unraid): looks after an Unraid server.
+- [rarcane](https://github.com/dinglebear-ai/rarcane): manages Docker containers through Arcane.
+- [synapse](https://github.com/dinglebear-ai/synapse): looks after Docker and files on several computers over SSH.
+- [yarr](https://github.com/dinglebear-ai/yarr): works with Sonarr, Radarr, Prowlarr, Plex and other media apps.
+- [ytdl-rmcp](https://github.com/dinglebear-ai/rytdl): downloads videos and their details.
+- [cortex](https://github.com/dinglebear-ai/cortex): collects and searches the logs of your computers.
+- [axon](https://github.com/dinglebear-ai/axon): reads websites and searches what it found.
+- [lumen](https://github.com/dinglebear-ai/lumen): searches code by meaning, on your own computer.
+- [soma](https://github.com/dinglebear-ai/soma): the base for building servers like these.
 
-- `CLAUDE.md` is the curated local operating guide for contributors and agents.
-- `docs/SETUP.md` is curated plugin/setup guidance.
-- `docs/OAUTH.md` is curated OAuth setup guidance.
-- `plugins/tailscale/skills/tailscale/SKILL.md` is the agent usage guide.
-- `src/` is the source of truth for current actions, config defaults, auth
-  behavior, and CLI parsing.
-- Package, plugin, Docker, and registry manifests are curated distribution
-  contracts and should be checked with the verification commands above.
+## More docs
+
+- [All docs](docs/README.md)
+- [Setup](docs/SETUP.md), step by step.
+- [Sign-in with Google](docs/OAUTH.md).
+- [Every tool](docs/api-coverage.md), and what rtailscale leaves out.
+- [The skill](plugins/tailscale/skills/tailscale/SKILL.md) that teaches an assistant to use it.
 
 ## License
 
-Original Dinglebear-authored portions of this project are licensed under [AGPL-3.0-only](LICENSE). Separate commercial licensing is available for organizations that need terms outside the AGPL. Third-party material remains under its original license. See [LICENSING.md](https://github.com/dinglebear-ai/rtailscale/blob/main/LICENSING.md).
+The parts written by Dinglebear are licensed under [AGPL-3.0-only](LICENSE). If your
+organization needs other terms, you can get a separate commercial license. Code from
+others keeps its own license. See
+[LICENSING.md](https://github.com/dinglebear-ai/rtailscale/blob/main/LICENSING.md).

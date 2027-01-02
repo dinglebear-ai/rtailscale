@@ -1,12 +1,14 @@
 ---
-title: "MCP Tests"
+title: "Test rtailscale"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# MCP Tests
+# Test rtailscale
 
-Local checks:
+## On your computer
+
+None of these need a Tailscale account:
 
 ```bash
 cargo fmt --check
@@ -17,20 +19,36 @@ mcp-publisher validate server.json
 git diff --check
 ```
 
-Targeted tests:
+To run only some of the tests:
 
 ```bash
-cargo test --locked tool_dispatch
-cargo test --locked destructive_gate
-cargo test --locked advertised_surfaces_include_icons_meta_and_execution_metadata
+cargo test --locked --test tool_dispatch
+cargo test --locked --test destructive_gate
+cargo test --locked --test plugin_contract
 ```
 
-Live HTTP checks:
+## Against a real server
+
+You need [mcporter](https://github.com/steipete/mcporter), a running rtailscale with a real
+API key, and its password in `TAILSCALE_MCP_TOKEN`. `config/mcporter.json` says which
+server to use. Change its `baseUrl` to yours first.
 
 ```bash
-curl -sf https://ts.tootie.tv/health
-mcporter tools --config config/mcporter.json tailscale-rmcp
+mcporter list --config config/mcporter.json tailscale-rmcp
 mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_tailnet_devices
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_tailnet_keys all=true
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_get_policy_file
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_get_dns_configuration
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_users
 ```
 
-Live checks require a configured API key and endpoint auth.
+These need the ID of a real device:
+
+```bash
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_get_device deviceId="$TAILSCALE_TEST_DEVICE_ID"
+mcporter call --config config/mcporter.json tailscale-rmcp.tailscale_list_device_routes deviceId="$TAILSCALE_TEST_DEVICE_ID"
+```
+
+`just test-mcporter` tries the older `tailscale` tool on a server on this computer.
+
+All of these only read. Don't add anything that approves, changes or removes a device.

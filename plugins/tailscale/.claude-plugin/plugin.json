@@ -1,6 +1,6 @@
 {
   "name": "tailscale",
-  "description": "Tailscale REST API bridge: 83 named MCP tools plus CLI parity.",
+  "description": "Lets your AI app look after your Tailscale network: devices, routes, DNS, keys, users and rules.",
   "author": {
     "name": "dinglebear.ai",
     "email": "hello@dinglebear.ai",
