@@ -3,7 +3,7 @@
   "name": "ai.dinglebear/rtailscale",
   "title": "Tailscale RMCP",
   "description": "Lets your AI app look after your Tailscale network: devices, routes, DNS, keys, users and rules.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -45,7 +45,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@dinglebear/rtailscale",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "packageArguments": [
         {
@@ -72,7 +72,7 @@
           "format": "string",
           "isRequired": false,
           "isSecret": false,
-          "placeholder": "v0.2.0"
+          "placeholder": "v0.3.0"
         },
         {
           "name": "TAILSCALE_RMCP_REPO",
@@ -110,11 +110,11 @@
       "namespace": "ai.dinglebear",
       "dnsDomain": "dinglebear.ai",
       "distribution": {
-        "npm": "@dinglebear/rtailscale@0.2.0",
+        "npm": "@dinglebear/rtailscale@0.3.0",
         "nodePackage": "@dinglebear/rtailscale"
       },
       "buildInfo": {
-        "version": "0.2.0",
+        "version": "0.3.0",
         "repository": "https://github.com/dinglebear-ai/rtailscale"
       }
     }

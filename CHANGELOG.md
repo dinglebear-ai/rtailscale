@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0](https://github.com/dinglebear-ai/rtailscale/compare/v0.2.0...v0.3.0) (2027-01-02)
+
+
+### Added
+
+* add a logo, tool icons and store pictures ([#38](https://github.com/dinglebear-ai/rtailscale/issues/38)) ([86d480f](https://github.com/dinglebear-ai/rtailscale/commit/86d480f0e5e7eae1a09ea3b16d7342d5ed6b4bc7))
+* publish scanned non-root scratch containers to GHCR ([#37](https://github.com/dinglebear-ai/rtailscale/issues/37)) ([d0e0ebf](https://github.com/dinglebear-ai/rtailscale/commit/d0e0ebf46dd92c24035276eb3999b726bb9bd051))
+
+
+### Fixed
+
+* recover hosted releases without moving existing tags ([#35](https://github.com/dinglebear-ai/rtailscale/issues/35)) ([c845ecf](https://github.com/dinglebear-ai/rtailscale/commit/c845ecf5c18e0c353eb961aab73772288fe85847))
+* **release:** let release-please raise the workspace version ([#41](https://github.com/dinglebear-ai/rtailscale/issues/41)) ([dd881f7](https://github.com/dinglebear-ai/rtailscale/commit/dd881f70444f0a71caef71cd129e2ddaba19fe57))
+* start anywhere without editing the Docker file or the sign-in paths ([#42](https://github.com/dinglebear-ai/rtailscale/issues/42)) ([1cb92b0](https://github.com/dinglebear-ai/rtailscale/commit/1cb92b05f9eb11b7517c46c6223410f0e3e2cdf3))
+* verify native macOS archive architecture with Apple lipo syntax ([#36](https://github.com/dinglebear-ai/rtailscale/issues/36)) ([64a5664](https://github.com/dinglebear-ai/rtailscale/commit/64a56644673caa3e7dae3f3d2729e3b7644faf9f))
+
 ## [Unreleased]
 
 ### Added
