@@ -135,3 +135,26 @@ fn settings_that_do_nothing_are_reported_only_when_set() {
     };
     assert_eq!(unused_settings(&auth).len(), 1);
 }
+
+#[test]
+fn old_files_in_use_are_named_unless_they_were_chosen() {
+    let data = tempfile::tempdir().unwrap();
+    let old = tempfile::tempdir().unwrap();
+    let auth = AuthConfig::default();
+    let notice = |env: &[(&str, String)]| {
+        let env = env
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.clone()));
+        let vars = auth_source_vars(&auth, data.path(), Some(old.path()), env);
+        old_files_notice(&auth, data.path(), Some(old.path()), &vars)
+    };
+    assert_eq!(notice(&[]), None);
+
+    let old_db = old.path().join("auth.db").display().to_string();
+    std::fs::write(&old_db, "").unwrap();
+    let text = notice(&[]).unwrap();
+    assert!(text.contains(&old_db), "{text}");
+    assert!(text.contains("TAILSCALE_MCP_AUTH_SQLITE_PATH"), "{text}");
+    assert!(!text.contains("auth-jwt.pem"), "{text}");
+    assert_eq!(notice(&[("TAILSCALE_MCP_AUTH_SQLITE_PATH", old_db)]), None);
+}

@@ -78,12 +78,51 @@ pub fn old_sign_in_dir() -> Option<PathBuf> {
     Some(PathBuf::from("/data"))
 }
 
-fn stored_file(configured: &str, name: &str, data_dir: &Path, old_dir: Option<&Path>) -> PathBuf {
-    let wanted = if configured.is_empty() {
+/// Says which files from an older version are in use, and how to choose others.
+/// `vars` is the result of [`auth_source_vars`] for the same folders.
+pub fn old_files_notice(
+    auth: &AuthConfig,
+    data_dir: &Path,
+    old_dir: Option<&Path>,
+    vars: &[(String, String)],
+) -> Option<String> {
+    let old_dir = old_dir?;
+    let in_use: Vec<String> = [
+        ("TAILSCALE_MCP_AUTH_SQLITE_PATH", &auth.sqlite_path, DB_FILE),
+        ("TAILSCALE_MCP_AUTH_KEY_PATH", &auth.key_path, KEY_FILE),
+    ]
+    .into_iter()
+    .filter_map(|(name, configured, file)| {
+        let old = old_dir.join(file);
+        let mut values = vars.iter().filter(|(key, _)| key == name);
+        let (_, chosen) = values.next()?;
+        // A second value comes from the environment: the person chose that path.
+        let fell_back = values.next().is_none()
+            && Path::new(chosen) == old
+            && wanted_file(configured, file, data_dir) != old;
+        fell_back.then(|| chosen.clone())
+    })
+    .collect();
+    if in_use.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "using sign-in files from an older version or another program: {}. \
+         Set TAILSCALE_MCP_AUTH_SQLITE_PATH and TAILSCALE_MCP_AUTH_KEY_PATH to choose others",
+        in_use.join(", ")
+    ))
+}
+
+fn wanted_file(configured: &str, name: &str, data_dir: &Path) -> PathBuf {
+    if configured.is_empty() {
         data_dir.join(name)
     } else {
         PathBuf::from(configured)
-    };
+    }
+}
+
+fn stored_file(configured: &str, name: &str, data_dir: &Path, old_dir: Option<&Path>) -> PathBuf {
+    let wanted = wanted_file(configured, name, data_dir);
     match old_dir.map(|dir| dir.join(name)) {
         Some(old) if !wanted.exists() && old.exists() => old,
         _ => wanted,

@@ -64,7 +64,11 @@ explains who gets in with which settings.
 | `TAILSCALE_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE` | `authorize_rpm` | `60` |
 | none | `disable_static_token_with_oauth` | `true`: `TAILSCALE_MCP_TOKEN` doesn't work next to sign-in |
 
-Older versions always used `/data`. Files that are already there stay in use.
+Older versions always used `/data`. Files that are already there stay in use, and
+rtailscale names them when it starts. They can belong to another program that uses `/data`,
+such as Labby. To give rtailscale its own, set `TAILSCALE_MCP_AUTH_SQLITE_PATH` and
+`TAILSCALE_MCP_AUTH_KEY_PATH`, for example to `/home/you/.tailscale-mcp/auth.db` and
+`/home/you/.tailscale-mcp/auth-jwt.pem`.
 
 `allowed_emails` in `config.toml` does nothing, and rtailscale says so when it starts.
 [Sign-in with Google](OAUTH.md) explains the rest.

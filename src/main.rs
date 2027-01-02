@@ -167,6 +167,22 @@ async fn resolve_auth_policy(config: &Config) -> Result<AuthPolicy> {
         for message in tailscale_rmcp::oauth::unused_settings(&config.mcp.auth) {
             tracing::warn!("{message}");
         }
+        let data_dir = cli::default_data_dir();
+        let old_dir = tailscale_rmcp::oauth::old_sign_in_dir();
+        let vars = tailscale_rmcp::oauth::auth_source_vars(
+            &config.mcp.auth,
+            &data_dir,
+            old_dir.as_deref(),
+            std::env::vars(),
+        );
+        if let Some(notice) = tailscale_rmcp::oauth::old_files_notice(
+            &config.mcp.auth,
+            &data_dir,
+            old_dir.as_deref(),
+            &vars,
+        ) {
+            tracing::warn!("{notice}");
+        }
         let auth_config = lab_auth::config::AuthConfigBuilder::new()
             .env_prefix("TAILSCALE_MCP")
             .session_cookie_name("tailscale_mcp_session")
@@ -179,12 +195,7 @@ async fn resolve_auth_policy(config: &Config) -> Result<AuthPolicy> {
             .resource_path("/mcp")
             .enable_dynamic_registration(true)
             .disable_static_token_with_oauth(config.mcp.auth.disable_static_token_with_oauth)
-            .build_from_sources(tailscale_rmcp::oauth::auth_source_vars(
-                &config.mcp.auth,
-                &cli::default_data_dir(),
-                tailscale_rmcp::oauth::old_sign_in_dir().as_deref(),
-                std::env::vars(),
-            ))
+            .build_from_sources(vars)
             .map_err(|e| anyhow::anyhow!("auth config error: {e}"))?;
 
         let auth_state = lab_auth::state::AuthState::new(auth_config)
