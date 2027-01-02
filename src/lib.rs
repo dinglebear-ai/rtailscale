@@ -6,6 +6,7 @@ pub mod cli;
 pub mod config;
 pub mod logging;
 pub mod mcp;
+pub mod oauth;
 pub mod observability;
 pub mod setup;
 pub mod tailscale;

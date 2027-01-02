@@ -29,15 +29,9 @@ password. If only you use rtailscale, on one computer, you don't need it: use
 
    Make the last one with `openssl rand -hex 32`. Store it with your secrets and don't
    change it later.
-4. Choose where sign-ins are kept. The defaults are right for Docker. Anywhere else, set
-   paths you can write to:
-
-   ```bash
-   TAILSCALE_MCP_AUTH_SQLITE_PATH=/home/you/.tailscale-mcp/auth.db
-   TAILSCALE_MCP_AUTH_KEY_PATH=/home/you/.tailscale-mcp/auth-jwt.pem
-   ```
-
-   Keep both files when you update, or everyone has to sign in again.
+4. Keep the files `auth.db` and `auth-jwt.pem` when you update, or everyone has to sign
+   in again. They are in `~/.tailscale-mcp`, or `/data` in Docker. To store them somewhere
+   else, set `TAILSCALE_MCP_AUTH_SQLITE_PATH` and `TAILSCALE_MCP_AUTH_KEY_PATH`.
 5. Start `rtailscale serve` and connect a test app before you rely on it.
 
 All but the encryption key can also go in `config.toml`, under `[mcp.auth]`.

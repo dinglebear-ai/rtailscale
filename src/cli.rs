@@ -197,17 +197,14 @@ impl DoctorCheck {
 
 // ── individual checks ─────────────────────────────────────────────────────────
 
-fn check_config_file(data_dir: &Path) -> DoctorCheck {
-    let p = data_dir.join("config.toml");
-    if p.exists() {
-        DoctorCheck::pass("config", "Config file", p.display().to_string())
+/// The server reads `config.toml` from the folder it starts in, and it is optional.
+fn check_config_file(dir: &Path) -> DoctorCheck {
+    let value = if dir.join("config.toml").is_file() {
+        "config.toml in this folder"
     } else {
-        DoctorCheck::fail(
-            "config",
-            "Config file",
-            format!("{} not found — create it or rely on env vars", p.display()),
-        )
-    }
+        "no config.toml in this folder (optional)"
+    };
+    DoctorCheck::pass("config", "Config file", value.to_string())
 }
 
 fn check_dir_writable(category: &'static str, label: &str, dir: &Path) -> DoctorCheck {
@@ -263,70 +260,22 @@ fn dir_size_human(dir: &Path) -> String {
     }
 }
 
-fn check_binary_in_path() -> Vec<DoctorCheck> {
-    let mut checks = Vec::new();
-    let install_path = std::env::var("HOME")
-        .map(|h| format!("{h}/.local/bin/tailscale"))
-        .unwrap_or_default();
-
-    // Find where `tailscale` resolves to in PATH.
-    let which_output = std::process::Command::new("which")
-        .arg("tailscale")
-        .output();
-
-    match which_output {
-        Ok(o) if o.status.success() => {
-            let resolved = String::from_utf8_lossy(&o.stdout).trim().to_string();
-            checks.push(DoctorCheck::pass(
-                "config",
-                "Binary in PATH",
-                resolved.clone(),
-            ));
-
-            // Binary conflict check: if it resolves to something other than our
-            // install location, the real tailscale CLI may be in front of us.
-            if !resolved.contains("tailscale-mcp") && resolved != install_path {
-                // Check if this is the real Tailscale CLI by running `tailscale version`.
-                let is_real = std::process::Command::new(&resolved)
-                    .arg("version")
-                    .output()
-                    .map(|o| {
-                        let out = String::from_utf8_lossy(&o.stdout);
-                        // Real Tailscale CLI prints a version like "1.xx.x"
-                        out.contains('.') && !out.contains("tailscale-rmcp")
-                    })
-                    .unwrap_or(false);
-
-                if is_real {
-                    checks.push(DoctorCheck {
-                        category: "config",
-                        name: "Binary name conflict".to_string(),
-                        ok: false,
-                        value: Some(resolved),
-                        hint: Some(
-                            "The real Tailscale CLI binary is in PATH as 'tailscale' and may \
-                             shadow or be shadowed by this binary. Consider installing tailscale-rmcp \
-                             as 'tailscale-mcp' instead (set BINARY_NAME=tailscale-mcp when \
-                             re-running install.sh)."
-                                .to_string(),
-                        ),
-                        latency_ms: None,
-                    });
-                }
-            }
-        }
-        _ => {
-            checks.push(DoctorCheck::fail(
-                "config",
-                "Binary in PATH",
-                format!(
-                    "'tailscale' not found in PATH — install to {install_path} and ensure \
-                     ~/.local/bin is in your PATH"
-                ),
-            ));
-        }
-    }
-    checks
+/// npx and Docker work without `rtailscale` in PATH, so a missing one is not a problem.
+fn check_binary_in_path(path: &std::ffi::OsStr) -> DoctorCheck {
+    let found = std::env::split_paths(path)
+        .map(|dir| dir.join("rtailscale"))
+        .find(|file| file.is_file());
+    DoctorCheck::pass(
+        "config",
+        "Binary in PATH",
+        found.map_or_else(
+            || {
+                "no rtailscale in PATH (only needed to start it by name; npx and Docker don't)"
+                    .to_string()
+            },
+            |file| file.display().to_string(),
+        ),
+    )
 }
 
 fn check_required_var(name: &'static str, value: &str) -> DoctorCheck {
@@ -488,14 +437,16 @@ pub async fn run_doctor(config: &Config, json: bool) -> Result<()> {
     let data_dir = default_data_dir();
 
     // ── Config ────────────────────────────────────────────────────────────────
-    checks.push(check_config_file(&data_dir));
+    checks.push(check_config_file(Path::new(".")));
     checks.push(check_dir_writable("config", "Data directory", &data_dir));
     checks.push(check_dir_writable(
         "config",
         "Log directory",
         &data_dir.join("logs"),
     ));
-    checks.extend(check_binary_in_path());
+    checks.push(check_binary_in_path(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
 
     // ── Credentials ───────────────────────────────────────────────────────────
     checks.push(check_required_var(
@@ -529,10 +480,10 @@ pub async fn run_doctor(config: &Config, json: bool) -> Result<()> {
         print_doctor_report(&checks);
         eprintln!("  {}", "━".repeat(44));
         if failures == 0 {
-            eprintln!("  All checks passed. Ready to run: tailscale serve");
+            eprintln!("  All checks passed. Ready to run: rtailscale serve");
         } else {
             eprintln!(
-                "  {failures} issue{} found. Fix {} before running: tailscale serve",
+                "  {failures} issue{} found. Fix {} before running: rtailscale serve",
                 if failures == 1 { "" } else { "s" },
                 if failures == 1 { "it" } else { "them" }
             );

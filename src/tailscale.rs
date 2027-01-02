@@ -75,10 +75,7 @@ impl TailscaleClient {
             .send()
             .await
             .with_context(|| {
-                format!(
-                    "upstream request failed — is TAILSCALE_API_URL correct? (GET {url})\n\
-                     Hint: run `tailscale status` to check server health"
-                )
+                format!("could not reach Tailscale (GET {url}) — check your internet connection")
             });
 
         let resp = match result {

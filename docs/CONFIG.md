@@ -54,8 +54,8 @@ explains who gets in with which settings.
 | `TAILSCALE_MCP_GOOGLE_CLIENT_SECRET` | `google_client_secret` | empty |
 | `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` | `admin_email` | empty |
 | `TAILSCALE_MCP_TOKEN_ENCRYPTION_KEY` | none | empty. Sign-in doesn't start without it |
-| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | `sqlite_path` | `/data/auth.db` |
-| `TAILSCALE_MCP_AUTH_KEY_PATH` | `key_path` | `/data/auth-jwt.pem` |
+| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | `sqlite_path` | `auth.db` in `~/.tailscale-mcp`, or `/data` in Docker |
+| `TAILSCALE_MCP_AUTH_KEY_PATH` | `key_path` | `auth-jwt.pem` in the same folder |
 | `TAILSCALE_MCP_AUTH_ALLOWED_REDIRECT_URIS` | `allowed_client_redirect_uris` | empty |
 | `TAILSCALE_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | `access_token_ttl_secs` | `3600`, or 1 hour |
 | `TAILSCALE_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | `refresh_token_ttl_secs` | `2592000`, or 30 days |
@@ -64,8 +64,10 @@ explains who gets in with which settings.
 | `TAILSCALE_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE` | `authorize_rpm` | `60` |
 | none | `disable_static_token_with_oauth` | `true`: `TAILSCALE_MCP_TOKEN` doesn't work next to sign-in |
 
-`allowed_emails` in `config.toml` doesn't do anything yet. [Sign-in with Google](OAUTH.md)
-explains the rest.
+Older versions always used `/data`. Files that are already there stay in use.
+
+`allowed_emails` in `config.toml` does nothing, and rtailscale says so when it starts.
+[Sign-in with Google](OAUTH.md) explains the rest.
 
 ## A whole file
 
@@ -90,8 +92,8 @@ allowed_origins = []
 mode = "bearer"
 admin_email = ""
 allowed_client_redirect_uris = []
-sqlite_path = "/data/auth.db"
-key_path = "/data/auth-jwt.pem"
+sqlite_path = ""   # empty is auth.db in the data folder
+key_path = ""      # empty is auth-jwt.pem in the data folder
 access_token_ttl_secs = 3600
 refresh_token_ttl_secs = 2592000
 auth_code_ttl_secs = 300

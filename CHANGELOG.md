@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add a logo, a README banner and an icon for every kind of tool. MCP apps now show them for the server and its tools.
 
+### Fixed
+
+- `docker-compose.prod.yml` no longer opens its port on two addresses of one particular computer. It opens the port for this computer only; set `TAILSCALE_MCP_BIND_ADDRESS` to open it at another address. Another `TAILSCALE_MCP_PORT` in `.env` now works too.
+- Sign-in with Google starts without extra settings outside Docker: sign-ins are stored in `~/.tailscale-mcp`. Files that are already in `/data` stay in use.
+- `rtailscale doctor` no longer reports a missing `config.toml`, a missing program or Tailscale's own `tailscale` program as problems.
+- `just install` installs `rtailscale` under its own name, not as `tailscale`, which could hide Tailscale's own program.
+- rtailscale says at startup that `allowed_emails` in `config.toml` does nothing.
+
 ## [0.2.0](https://github.com/dinglebear-ai/rtailscale/compare/v0.1.4...v0.2.0) (2027-01-01)
 
 ### Added

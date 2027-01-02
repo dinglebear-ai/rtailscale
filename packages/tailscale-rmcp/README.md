@@ -387,8 +387,8 @@ These matter when you set `TAILSCALE_MCP_AUTH_MODE=oauth`. The
 | `TAILSCALE_MCP_GOOGLE_CLIENT_SECRET` | empty | The client secret from Google |
 | `TAILSCALE_MCP_TOKEN_ENCRYPTION_KEY` | empty | Required. 64 hex digits: create them with `openssl rand -hex 32`, store them with your secrets and don't change them |
 | `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` | empty | The first Google account that may sign in |
-| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | `/data/auth.db` | Where sign-ins are stored. Without Docker, choose a path you can write to |
-| `TAILSCALE_MCP_AUTH_KEY_PATH` | `/data/auth-jwt.pem` | The key that signs them. Without Docker, choose a path you can write to |
+| `TAILSCALE_MCP_AUTH_SQLITE_PATH` | `auth.db` in `~/.tailscale-mcp`, or `/data` in Docker | Where sign-ins are stored |
+| `TAILSCALE_MCP_AUTH_KEY_PATH` | `auth-jwt.pem` in the same folder | The key that signs them |
 
 ### npm package
 
@@ -447,18 +447,15 @@ You need the files of this repo and Docker, on a Linux computer with an x64 proc
 
 1. Copy `.env.example` to `.env`. Set `TAILSCALE_API_KEY` and a long random
    `TAILSCALE_MCP_TOKEN`: `openssl rand -hex 32` makes one.
-2. Say where the container should listen. The two addresses under `ports` in
-   `docker-compose.prod.yml` are from another setup, and Docker can't start with them on
-   your computer. Put your own there. For this computer only, use this one line:
+2. Choose who can reach it. At first that is only this computer. To let other computers
+   in, put this computer's own address in `.env`, such as:
 
-   ```yaml
-   ports:
-     - "127.0.0.1:40040:40040/tcp"
+   ```bash
+   TAILSCALE_MCP_BIND_ADDRESS=192.168.1.5
+   TAILSCALE_MCP_ALLOWED_HOSTS=192.168.1.5
    ```
 
-   To let other computers in, use this computer's own address instead of `127.0.0.1`. Also
-   add that address to `TAILSCALE_MCP_ALLOWED_HOSTS` in `.env`, such as `192.168.1.5`, or
-   rtailscale refuses them.
+   The first opens the port at that address. Without the second, rtailscale refuses them.
 3. Create the Docker network once, and the folder for its data. The container runs as user
    and group 1000, so they must be able to write to it. It never changes the owner of your
    files.
@@ -475,8 +472,7 @@ You need the files of this repo and Docker, on a Linux computer with an x64 proc
    curl -sf http://127.0.0.1:40040/health
    ```
 
-Leave `TAILSCALE_MCP_PORT` out of `.env` here: the container expects port `40040`. For
-another port, change the first `40040` in the line above.
+In `.env`, `TAILSCALE_MCP_PORT` changes the port on your computer.
 
 To stay on one version, set `TAILSCALE_IMAGE`, for example to
 `ghcr.io/dinglebear-ai/rtailscale:0.2.0`. `latest` moves with each release.
@@ -492,16 +488,14 @@ same `ports`.
 
 ## When something goes wrong
 
-Start with `rtailscale doctor`. It checks your settings and the connection. Three of its
-warnings can be ignored: a missing `config.toml`, because that file is optional,
-"'tailscale' not found in PATH", because rtailscale doesn't need a program of that name,
-and "Binary name conflict", because this program is called `rtailscale`.
+Start with `rtailscale doctor`. It checks your settings and the connection, and says what
+to fix.
 
 | What you see | Why | What to do |
 |---|---|---|
 | `TAILSCALE_API_KEY` is missing | rtailscale doesn't have your key | Set it as an environment variable or in `~/.tailscale-mcp/.env` |
 | Tailscale refuses the key | It has run out, was deleted or may not do this | Create a new one in Tailscale's admin console |
-| `is TAILSCALE_API_URL correct?` | Tailscale can't be reached | Check your internet connection. There is no setting of that name |
+| `could not reach Tailscale` | The connection to Tailscale failed | Check your internet connection |
 | `Refusing to bind MCP server...` | rtailscale won't start without a password | Set `TAILSCALE_MCP_TOKEN`, or `TAILSCALE_MCP_HOST=127.0.0.1` for this computer only |
 | `missing bearer token` or `invalid bearer token` from `/mcp` | The password is missing or wrong | Compare `TAILSCALE_MCP_TOKEN` with the header your app sends |
 | `Host header is not allowed` | You use a name or address that rtailscale doesn't know | Add it to `TAILSCALE_MCP_ALLOWED_HOSTS` |
