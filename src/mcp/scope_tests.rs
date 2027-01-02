@@ -54,3 +54,44 @@ fn assert_property_descriptions(value: &Value) {
         _ => {}
     }
 }
+
+#[test]
+fn all_output_schemas_validate_runtime_envelopes_and_policy_etag() {
+    for tool in rmcp_tool_definitions().unwrap() {
+        let schema = Value::Object((*tool.output_schema.as_ref().unwrap()).as_ref().clone());
+        let validator = jsonschema::validator_for(&schema).unwrap();
+        let fixture = json!({"ok":true,"data":{"status":200},"error":null});
+        assert!(validator.is_valid(&fixture), "{}", tool.name);
+        let failure = json!({"ok":false,"data":null,"error":{
+            "code":"not_found","message":"fixture","status":404,
+            "action":tool.name,"upstream":"tailscale"
+        }});
+        assert!(validator.is_valid(&failure), "{}", tool.name);
+        assert!(!validator.is_valid(&json!({"ok":true,"data":null,"error":{"code":"bad"}})));
+        if tool.name == "tailscale_get_policy_file" {
+            assert!(
+                validator
+                    .is_valid(&json!({"ok":true,"data":{"policy":{},"etag":null},"error":null}))
+            );
+            assert!(
+                validator.is_valid(
+                    &json!({"ok":true,"data":{"policy":{},"etag":"fixture"},"error":null})
+                )
+            );
+            assert!(
+                !validator.is_valid(&json!({"ok":true,"data":{"policy":{},"etag":4},"error":null}))
+            );
+        }
+        if tool.name == "tailscale_list_tailnet_devices" {
+            assert!(
+                validator.is_valid(
+                    &json!({"ok":true,"data":{"devices":[{"id":"fixture"}]},"error":null})
+                )
+            );
+            assert!(
+                !validator
+                    .is_valid(&json!({"ok":true,"data":{"devices":"not an array"},"error":null}))
+            );
+        }
+    }
+}

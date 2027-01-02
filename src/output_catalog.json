@@ -1,0 +1,4243 @@
+{
+  "tailscale_list_tailnet_devices": {
+    "description": "Successful result for: List tailnet devices.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "addresses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "nodeId": {
+                  "type": "string"
+                },
+                "user": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "hostname": {
+                  "type": "string"
+                },
+                "clientVersion": {
+                  "type": "string"
+                },
+                "updateAvailable": {
+                  "type": "boolean"
+                },
+                "os": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string"
+                },
+                "connectedToControl": {
+                  "type": "boolean"
+                },
+                "lastSeen": {
+                  "type": "string"
+                },
+                "keyExpiryDisabled": {
+                  "type": "boolean"
+                },
+                "expires": {
+                  "type": "string"
+                },
+                "authorized": {
+                  "type": "boolean"
+                },
+                "isExternal": {
+                  "type": "boolean"
+                },
+                "multipleConnections": {
+                  "type": "boolean"
+                },
+                "machineKey": {
+                  "type": "string"
+                },
+                "nodeKey": {
+                  "type": "string"
+                },
+                "blocksIncomingConnections": {
+                  "type": "boolean"
+                },
+                "enabledRoutes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "advertisedRoutes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "clientConnectivity": {
+                  "type": "object",
+                  "properties": {
+                    "endpoints": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "mappingVariesByDestIP": {
+                      "type": "boolean"
+                    },
+                    "latency": {
+                      "type": "object"
+                    },
+                    "clientSupports": {
+                      "type": "object",
+                      "properties": {
+                        "hairPinning": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "ipv6": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "pcp": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "pmp": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "udp": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "upnp": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tailnetLockError": {
+                  "type": "string"
+                },
+                "tailnetLockKey": {
+                  "type": "string"
+                },
+                "sshEnabled": {
+                  "type": "boolean"
+                },
+                "postureIdentity": {
+                  "type": "object",
+                  "properties": {
+                    "serialNumbers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "postureStatus": {
+                  "type": "object",
+                  "properties": {
+                    "passing": {
+                      "type": "boolean"
+                    },
+                    "impacting": {
+                      "type": "boolean"
+                    },
+                    "failingAssertions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "isEphemeral": {
+                  "type": "boolean"
+                },
+                "distro": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "codeName": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_batch_update_custom_device_posture_attributes": {
+    "description": "Successful result for: Batch update custom device posture attributes.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "null"
+      }
+    ]
+  },
+  "tailscale_get_device": {
+    "description": "Successful result for: Get a device.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "clientVersion": {
+            "type": "string"
+          },
+          "updateAvailable": {
+            "type": "boolean"
+          },
+          "os": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "connectedToControl": {
+            "type": "boolean"
+          },
+          "lastSeen": {
+            "type": "string"
+          },
+          "keyExpiryDisabled": {
+            "type": "boolean"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "authorized": {
+            "type": "boolean"
+          },
+          "isExternal": {
+            "type": "boolean"
+          },
+          "multipleConnections": {
+            "type": "boolean"
+          },
+          "machineKey": {
+            "type": "string"
+          },
+          "nodeKey": {
+            "type": "string"
+          },
+          "blocksIncomingConnections": {
+            "type": "boolean"
+          },
+          "enabledRoutes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "advertisedRoutes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clientConnectivity": {
+            "type": "object",
+            "properties": {
+              "endpoints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "mappingVariesByDestIP": {
+                "type": "boolean"
+              },
+              "latency": {
+                "type": "object"
+              },
+              "clientSupports": {
+                "type": "object",
+                "properties": {
+                  "hairPinning": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "ipv6": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "pcp": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "pmp": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "udp": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "upnp": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tailnetLockError": {
+            "type": "string"
+          },
+          "tailnetLockKey": {
+            "type": "string"
+          },
+          "sshEnabled": {
+            "type": "boolean"
+          },
+          "postureIdentity": {
+            "type": "object",
+            "properties": {
+              "serialNumbers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "disabled": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          },
+          "postureStatus": {
+            "type": "object",
+            "properties": {
+              "passing": {
+                "type": "boolean"
+              },
+              "impacting": {
+                "type": "boolean"
+              },
+              "failingAssertions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "isEphemeral": {
+            "type": "boolean"
+          },
+          "distro": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "codeName": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_device": {
+    "description": "Successful result for: Delete a device.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_expire_device_key": {
+    "description": "Successful result for: Expire a device's key.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_device_routes": {
+    "description": "Successful result for: List device routes.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "advertisedRoutes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabledRoutes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_set_device_routes": {
+    "description": "Successful result for: Set device routes.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "advertisedRoutes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabledRoutes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_authorize_device": {
+    "description": "Successful result for: Authorize device.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_set_device_name": {
+    "description": "Successful result for: Set device name.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_set_device_tags": {
+    "description": "Successful result for: Set device tags.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_update_device_key": {
+    "description": "Successful result for: Update device key.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_set_device_ip": {
+    "description": "Successful result for: Set device IPv4 address.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_get_device_posture_attributes": {
+    "description": "Successful result for: Get device posture attributes.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "type": "object"
+          },
+          "expiries": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_set_custom_device_posture_attributes": {
+    "description": "Successful result for: Set custom device posture attributes.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "type": "object"
+          },
+          "expiries": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_custom_device_posture_attributes": {
+    "description": "Successful result for: Delete custom device posture attributes.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_device_invites": {
+    "description": "Successful result for: List device invites.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "created": {
+              "type": "string"
+            },
+            "tailnetId": {
+              "type": "integer"
+            },
+            "deviceId": {
+              "type": "integer"
+            },
+            "sharerId": {
+              "type": "integer"
+            },
+            "multiUse": {
+              "type": "boolean"
+            },
+            "allowExitNode": {
+              "type": "boolean"
+            },
+            "email": {
+              "type": "string"
+            },
+            "lastEmailSentAt": {
+              "type": "string"
+            },
+            "accepted": {
+              "type": "boolean"
+            },
+            "acceptedBy": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "loginName": {
+                  "type": "string"
+                },
+                "profilePicUrl": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    ]
+  },
+  "tailscale_create_device_invites": {
+    "description": "Successful result for: Create device invites.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "created": {
+              "type": "string"
+            },
+            "tailnetId": {
+              "type": "integer"
+            },
+            "deviceId": {
+              "type": "integer"
+            },
+            "sharerId": {
+              "type": "integer"
+            },
+            "multiUse": {
+              "type": "boolean"
+            },
+            "allowExitNode": {
+              "type": "boolean"
+            },
+            "email": {
+              "type": "string"
+            },
+            "lastEmailSentAt": {
+              "type": "string"
+            },
+            "accepted": {
+              "type": "boolean"
+            },
+            "acceptedBy": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "loginName": {
+                  "type": "string"
+                },
+                "profilePicUrl": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    ]
+  },
+  "tailscale_list_user_invites": {
+    "description": "Successful result for: List user invites.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "tailnetId": {
+              "type": "integer"
+            },
+            "inviterId": {
+              "type": "integer"
+            },
+            "email": {
+              "type": "string"
+            },
+            "lastEmailSentAt": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    ]
+  },
+  "tailscale_create_user_invites": {
+    "description": "Successful result for: Create user invites.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "tailnetId": {
+              "type": "integer"
+            },
+            "inviterId": {
+              "type": "integer"
+            },
+            "email": {
+              "type": "string"
+            },
+            "lastEmailSentAt": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    ]
+  },
+  "tailscale_get_user_invite": {
+    "description": "Successful result for: Get a user invite.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tailnetId": {
+            "type": "integer"
+          },
+          "inviterId": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string"
+          },
+          "lastEmailSentAt": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_user_invite": {
+    "description": "Successful result for: Delete a user invite.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_resend_user_invite": {
+    "description": "Successful result for: Resend a user invite.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_get_device_invite": {
+    "description": "Successful result for: Get a device invite.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "tailnetId": {
+            "type": "integer"
+          },
+          "deviceId": {
+            "type": "integer"
+          },
+          "sharerId": {
+            "type": "integer"
+          },
+          "multiUse": {
+            "type": "boolean"
+          },
+          "allowExitNode": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "lastEmailSentAt": {
+            "type": "string"
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "acceptedBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "loginName": {
+                "type": "string"
+              },
+              "profilePicUrl": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_device_invite": {
+    "description": "Successful result for: Delete a device invite.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_resend_device_invite": {
+    "description": "Successful result for: Resend a device invite.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_configuration_audit_logs": {
+    "description": "Successful result for: List configuration audit logs.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "tailnet": {
+            "type": "string"
+          },
+          "logs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "eventTime": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "deferredAt": {
+                  "type": "string"
+                },
+                "eventGroupID": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string"
+                },
+                "actor": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "loginName": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "isEphemeral": {
+                      "type": "boolean"
+                    },
+                    "property": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "action": {
+                  "type": "string"
+                },
+                "old": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "array",
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                "new": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "array",
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                "actionDetails": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_list_network_flow_logs": {
+    "description": "Successful result for: List network flow logs.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "logs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "logged": {
+                  "type": "string"
+                },
+                "nodeId": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "virtualTraffic": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "proto": {
+                        "type": "string"
+                      },
+                      "src": {
+                        "type": "string"
+                      },
+                      "dst": {
+                        "type": "string"
+                      },
+                      "txPkts": {
+                        "type": "integer"
+                      },
+                      "txBytes": {
+                        "type": "integer"
+                      },
+                      "rxPkts": {
+                        "type": "integer"
+                      },
+                      "rxBytes": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "subnetTraffic": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "proto": {
+                        "type": "string"
+                      },
+                      "src": {
+                        "type": "string"
+                      },
+                      "dst": {
+                        "type": "string"
+                      },
+                      "txPkts": {
+                        "type": "integer"
+                      },
+                      "txBytes": {
+                        "type": "integer"
+                      },
+                      "rxPkts": {
+                        "type": "integer"
+                      },
+                      "rxBytes": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "exitTraffic": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "proto": {
+                        "type": "string"
+                      },
+                      "src": {
+                        "type": "string"
+                      },
+                      "dst": {
+                        "type": "string"
+                      },
+                      "txPkts": {
+                        "type": "integer"
+                      },
+                      "txBytes": {
+                        "type": "integer"
+                      },
+                      "rxPkts": {
+                        "type": "integer"
+                      },
+                      "rxBytes": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "physicalTraffic": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "proto": {
+                        "type": "string"
+                      },
+                      "src": {
+                        "type": "string"
+                      },
+                      "dst": {
+                        "type": "string"
+                      },
+                      "txPkts": {
+                        "type": "integer"
+                      },
+                      "txBytes": {
+                        "type": "integer"
+                      },
+                      "rxPkts": {
+                        "type": "integer"
+                      },
+                      "rxBytes": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_log_streaming_status": {
+    "description": "Successful result for: Get log streaming status.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "lastActivity": {
+            "type": "string"
+          },
+          "maxBodySize": {
+            "type": "integer"
+          },
+          "numBytesSent": {
+            "type": "integer"
+          },
+          "numEntriesSent": {
+            "type": "integer"
+          },
+          "numSpoofedEntries": {
+            "type": "integer"
+          },
+          "numTotalRequests": {
+            "type": "integer"
+          },
+          "numFailedRequests": {
+            "type": "integer"
+          },
+          "rateBytesSent": {
+            "type": "number"
+          },
+          "rateEntriesSent": {
+            "type": "number"
+          },
+          "rateTotalRequests": {
+            "type": "number"
+          },
+          "rateFailedRequests": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_log_streaming_configuration": {
+    "description": "Successful result for: Get log streaming configuration.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "logType": {
+            "type": "string"
+          },
+          "destinationType": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "uploadPeriodMinutes": {
+            "type": "integer"
+          },
+          "compressionFormat": {
+            "type": "string"
+          },
+          "s3Bucket": {
+            "type": "string"
+          },
+          "s3Region": {
+            "type": "string"
+          },
+          "s3KeyPrefix": {
+            "type": "string"
+          },
+          "s3AuthenticationType": {
+            "type": "string"
+          },
+          "s3RoleArn": {
+            "type": "string"
+          },
+          "gcsBucket": {
+            "type": "string"
+          },
+          "gcsKeyPrefix": {
+            "type": "string"
+          },
+          "gcsScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_disable_log_streaming": {
+    "description": "Successful result for: Disable log streaming.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_dns_nameservers": {
+    "description": "Successful result for: List DNS nameservers.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "dns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_set_dns_nameservers": {
+    "description": "Successful result for: Set DNS nameservers.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "dns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "magicDNS": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_dns_preferences": {
+    "description": "Successful result for: Get DNS preferences.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "magicDNS": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_set_dns_preferences": {
+    "description": "Successful result for: Set DNS preferences.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "magicDNS": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_list_dns_search_paths": {
+    "description": "Successful result for: List DNS search paths.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "searchPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_set_dns_search_paths": {
+    "description": "Successful result for: Set DNS search paths.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "searchPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_split_dns": {
+    "description": "Successful result for: Get split DNS.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object"
+      }
+    ]
+  },
+  "tailscale_update_split_dns": {
+    "description": "Successful result for: Update split DNS.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object"
+      }
+    ]
+  },
+  "tailscale_set_split_dns": {
+    "description": "Successful result for: Set split DNS.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object"
+      }
+    ]
+  },
+  "tailscale_get_dns_configuration": {
+    "description": "Successful result for: Get DNS configuration.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "nameservers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "useWithExitNode": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "splitDNS": {
+            "type": "object"
+          },
+          "searchPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "overrideLocalDNS": {
+                "type": "boolean"
+              },
+              "magicDNS": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_set_dns_configuration": {
+    "description": "Successful result for: Set DNS configuration.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "nameservers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "useWithExitNode": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "splitDNS": {
+            "type": "object"
+          },
+          "searchPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "overrideLocalDNS": {
+                "type": "boolean"
+              },
+              "magicDNS": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_list_tailnet_keys": {
+    "description": "Successful result for: List tailnet keys.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "keyType": {
+                  "type": "string"
+                },
+                "expirySeconds": {
+                  "type": "integer"
+                },
+                "created": {
+                  "type": "string"
+                },
+                "updated": {
+                  "type": "string"
+                },
+                "expires": {
+                  "type": "string"
+                },
+                "revoked": {
+                  "type": "string"
+                },
+                "capabilities": {
+                  "type": "object",
+                  "properties": {
+                    "devices": {
+                      "type": "object",
+                      "properties": {
+                        "create": {
+                          "type": "object",
+                          "properties": {
+                            "reusable": {
+                              "type": "boolean"
+                            },
+                            "ephemeral": {
+                              "type": "boolean"
+                            },
+                            "preauthorized": {
+                              "type": "boolean"
+                            },
+                            "tags": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "nodeAttributes": {
+                              "type": "object"
+                            }
+                          },
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": {
+                  "type": "string"
+                },
+                "invalid": {
+                  "type": "boolean"
+                },
+                "userId": {
+                  "type": "string"
+                },
+                "audience": {
+                  "type": "string"
+                },
+                "issuer": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "customClaimRules": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_key": {
+    "description": "Successful result for: Get key.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "keyType": {
+            "type": "string"
+          },
+          "expirySeconds": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "devices": {
+                "type": "object",
+                "properties": {
+                  "create": {
+                    "type": "object",
+                    "properties": {
+                      "reusable": {
+                        "type": "boolean"
+                      },
+                      "ephemeral": {
+                        "type": "boolean"
+                      },
+                      "preauthorized": {
+                        "type": "boolean"
+                      },
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "nodeAttributes": {
+                        "type": "object"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "invalid": {
+            "type": "boolean"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "customClaimRules": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_key": {
+    "description": "Successful result for: Delete key.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_set_key": {
+    "description": "Successful result for: Set key.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "keyType": {
+            "type": "string"
+          },
+          "expirySeconds": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "devices": {
+                "type": "object",
+                "properties": {
+                  "create": {
+                    "type": "object",
+                    "properties": {
+                      "reusable": {
+                        "type": "boolean"
+                      },
+                      "ephemeral": {
+                        "type": "boolean"
+                      },
+                      "preauthorized": {
+                        "type": "boolean"
+                      },
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "nodeAttributes": {
+                        "type": "object"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "invalid": {
+            "type": "boolean"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "customClaimRules": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_policy_file": {
+    "description": "Successful result for: Get policy file.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "type": "object"
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "policy",
+          "etag"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "tailscale_set_policy_file": {
+    "description": "Successful result for: Set policy file.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object"
+      }
+    ]
+  },
+  "tailscale_preview_rule_matches": {
+    "description": "Successful result for: Preview rule matches.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "users": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "ports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "lineNumber": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "type": {
+            "type": "string"
+          },
+          "previewFor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_validate_and_test_policy_file": {
+    "description": "Successful result for: Validate and test policy file.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_posture_integrations": {
+    "description": "Successful result for: List all posture integrations.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "integrations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "cloudId": {
+                  "type": "string"
+                },
+                "clientId": {
+                  "type": "string"
+                },
+                "tenantId": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "configUpdated": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "lastSync": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "providerHostCount": {
+                      "type": "integer"
+                    },
+                    "matchedCount": {
+                      "type": "integer"
+                    },
+                    "possibleMatchedCount": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_posture_integration": {
+    "description": "Successful result for: Get a posture integration.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "cloudId": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "configUpdated": {
+            "type": "string"
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "lastSync": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "providerHostCount": {
+                "type": "integer"
+              },
+              "matchedCount": {
+                "type": "integer"
+              },
+              "possibleMatchedCount": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_posture_integration": {
+    "description": "Successful result for: Delete a posture integration.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_users": {
+    "description": "Successful result for: List users.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "loginName": {
+                  "type": "string"
+                },
+                "profilePicUrl": {
+                  "type": "string"
+                },
+                "tailnetId": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "deviceCount": {
+                  "type": "integer"
+                },
+                "lastSeen": {
+                  "type": "string"
+                },
+                "currentlyConnected": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_user": {
+    "description": "Successful result for: Get a user.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "loginName": {
+            "type": "string"
+          },
+          "profilePicUrl": {
+            "type": "string"
+          },
+          "tailnetId": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "deviceCount": {
+            "type": "integer"
+          },
+          "lastSeen": {
+            "type": "string"
+          },
+          "currentlyConnected": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_user_role": {
+    "description": "Successful result for: Update user role.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_approve_user": {
+    "description": "Successful result for: Approve a user.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_suspend_user": {
+    "description": "Successful result for: Suspend a user.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_restore_user": {
+    "description": "Successful result for: Restore a user.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_delete_user": {
+    "description": "Successful result for: Delete a user.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_get_contacts": {
+    "description": "Successful result for: Get contacts.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "fallbackEmail": {
+                "type": "string"
+              },
+              "needsVerification": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          },
+          "support": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "fallbackEmail": {
+                "type": "string"
+              },
+              "needsVerification": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          },
+          "security": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "fallbackEmail": {
+                "type": "string"
+              },
+              "needsVerification": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_contact": {
+    "description": "Successful result for: Update contact.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_resend_contact_verification_email": {
+    "description": "Successful result for: Resend verification email.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_webhooks": {
+    "description": "Successful result for: List webhooks.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "endpointId": {
+                  "type": "string"
+                },
+                "providerType": {
+                  "type": "string"
+                },
+                "creatorLoginName": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string"
+                },
+                "lastModified": {
+                  "type": "string"
+                },
+                "subscriptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_webhook": {
+    "description": "Successful result for: Get webhook.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "endpointId": {
+            "type": "string"
+          },
+          "providerType": {
+            "type": "string"
+          },
+          "creatorLoginName": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "lastModified": {
+            "type": "string"
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_webhook": {
+    "description": "Successful result for: Update webhook.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "endpointId": {
+            "type": "string"
+          },
+          "providerType": {
+            "type": "string"
+          },
+          "creatorLoginName": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "lastModified": {
+            "type": "string"
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_webhook": {
+    "description": "Successful result for: Delete webhook.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_test_webhook": {
+    "description": "Successful result for: Test a webhook.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_get_tailnet_settings": {
+    "description": "Successful result for: Get tailnet settings.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "aclsExternallyManagedOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "aclsExternalLink": {
+            "type": "string"
+          },
+          "adminConsoleSessionTimeoutMinutes": {
+            "type": "integer"
+          },
+          "devicesApprovalOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "devicesAutoUpdatesOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "devicesKeyDurationDays": {
+            "type": "integer"
+          },
+          "usersApprovalOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "usersRoleAllowedToJoinExternalTailnets": {
+            "type": "string"
+          },
+          "networkFlowLoggingOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "regionalRoutingOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "routeSelection": {
+            "type": [
+              "string"
+            ]
+          },
+          "postureIdentityCollectionOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "httpsEnabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_tailnet_settings": {
+    "description": "Successful result for: Update tailnet settings.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "aclsExternallyManagedOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "aclsExternalLink": {
+            "type": "string"
+          },
+          "adminConsoleSessionTimeoutMinutes": {
+            "type": "integer"
+          },
+          "devicesApprovalOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "devicesAutoUpdatesOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "devicesKeyDurationDays": {
+            "type": "integer"
+          },
+          "usersApprovalOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "usersRoleAllowedToJoinExternalTailnets": {
+            "type": "string"
+          },
+          "networkFlowLoggingOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "regionalRoutingOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "routeSelection": {
+            "type": [
+              "string"
+            ]
+          },
+          "postureIdentityCollectionOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "httpsEnabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_list_services": {
+    "description": "Successful result for: List all Services.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "vipServices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "addrs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "comment": {
+                  "type": "string"
+                },
+                "ports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_service": {
+    "description": "Successful result for: Get a Service.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "addrs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comment": {
+            "type": "string"
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_service": {
+    "description": "Successful result for: Update a Service.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "addrs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comment": {
+            "type": "string"
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_service": {
+    "description": "Successful result for: Delete a Service.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_service_hosts": {
+    "description": "Successful result for: List devices hosting a Service.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stableNodeID": {
+                  "type": "string"
+                },
+                "approvalLevel": {
+                  "type": "string"
+                },
+                "configured": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_service_device_approval": {
+    "description": "Successful result for: Get approval status of Service on a device.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "autoApproved": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_service_device_approval": {
+    "description": "Successful result for: Update approval status of Service on a device.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "autoApproved": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_list_oauth_apps": {
+    "description": "Successful result for: List OAuth apps.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "oauthApps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "redirectURIs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "allowedNodeAttributes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "created": {
+                  "type": "string"
+                },
+                "updated": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_get_oauth_app": {
+    "description": "Successful result for: Get OAuth app.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "redirectURIs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowedNodeAttributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_update_oauth_app": {
+    "description": "Successful result for: Update OAuth app.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "redirectURIs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowedNodeAttributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  },
+  "tailscale_delete_oauth_app": {
+    "description": "Successful result for: Delete OAuth app.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "tailscale_list_organization_tailnets": {
+    "description": "Successful result for: List tailnets.",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 299
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "tailnets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "orgId": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "totalCount": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    ]
+  }
+}

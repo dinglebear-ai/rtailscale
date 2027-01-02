@@ -264,6 +264,13 @@ also requires `confirm: true` and, in scoped HTTP mode, `tailscale:admin`.
 Check the upstream permissions of the configured API key separately.
 Read operations and policy previews use `tailscale:read`.
 
+Named MCP tools advertise separate output schemas for successful data and
+structured errors. Success fields are projected from the reviewed Tailscale
+REST v2 OpenAPI revision; upstream fields can be omitted or filtered. Empty
+successful replies return the HTTP status object. Policy reads additionally
+return the upstream ETag. The existing `ok`, `data`, `error` result envelope,
+including full results, is unchanged.
+
 ### Legacy calls
 
 Existing clients may still call `tailscale` directly with the following
