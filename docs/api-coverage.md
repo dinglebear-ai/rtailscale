@@ -1,14 +1,16 @@
 ---
 title: "Tailscale API coverage"
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Tailscale API coverage
 
-Source: [Tailscale REST v2](https://api.tailscale.com/api/v2). Regenerate with `scripts/tailscale-catalog.py` after reviewing upstream changes.
+Every tool, the address it uses in [Tailscale's web API](https://api.tailscale.com/api/v2), and what it needs. A tool that needs `confirm` changes something.
 
-| Tool | Endpoint | Required inputs |
+This page is made by `scripts/tailscale-catalog.py`. Don't edit it by hand.
+
+| Tool | Address | What it needs |
 |---|---|---|
 | `tailscale_list_tailnet_devices` | `GET /tailnet/{tailnet}/devices` |  |
 | `tailscale_batch_update_custom_device_posture_attributes` | `PATCH /tailnet/{tailnet}/device-attributes` | body, confirm |
@@ -94,15 +96,17 @@ Source: [Tailscale REST v2](https://api.tailscale.com/api/v2). Regenerate with `
 
 ## Console-only operations
 
-- `deleteTailnet`: Permanent whole-tailnet removal.
-- `createKey`: Returns a one-time secret.
-- `createOAuthApp`: Returns a one-time secret.
-- `createWebhook`: Returns a signing secret.
-- `rotateWebhookSecret`: Returns a signing secret.
-- `acceptDeviceInvite`: Requires an invite token.
-- `createPostureIntegration`: Requires provider credentials.
-- `updatePostureIntegration`: May require provider credentials.
-- `setLogStreamingConfiguration`: May require logging destination credentials.
-- `createOrganizationTailnet`: Returns bootstrap credentials.
-- `getAwsExternalId`: Returns an external trust identifier not exposed through agent tools.
-- `validateAwsExternalId`: External trust integration setup belongs in the operator console.
+You can only do these in Tailscale's admin console:
+
+- `deleteTailnet`: Deletes the whole network for good.
+- `createKey`: Would give your AI app a new secret.
+- `createOAuthApp`: Would give your AI app a new secret.
+- `createWebhook`: Would give your AI app the secret that signs its messages.
+- `rotateWebhookSecret`: Would give your AI app the secret that signs its messages.
+- `acceptDeviceInvite`: Needs the secret code of an invite.
+- `createPostureIntegration`: Needs the keys of another service.
+- `updatePostureIntegration`: Can need the keys of another service.
+- `setLogStreamingConfiguration`: Can need the password of the place that gets the logs.
+- `createOrganizationTailnet`: Would give your AI app the first keys of the new network.
+- `getAwsExternalId`: Shows an ID that links your network to AWS, which an AI app doesn't need.
+- `validateAwsExternalId`: Is part of linking your network to AWS.

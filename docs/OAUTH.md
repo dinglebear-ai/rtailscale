@@ -1,38 +1,61 @@
 ---
-title: "OAuth Setup"
+title: "Sign-in with Google"
 created: 2026-05-13
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# OAuth Setup
+# Sign-in with Google
 
-HTTP MCP can use Google OAuth through `lab-auth`. Use OAuth when the server is
-mounted behind a public or shared endpoint and clients should authenticate as
-users instead of sharing one static bearer token.
+With this, people sign in to rtailscale with their Google account instead of sharing one
+password. If only you use rtailscale, on one computer, you don't need it: use
+`rtailscale mcp`.
 
-## Required settings
+## Set it up
 
-```bash
-TAILSCALE_MCP_AUTH_MODE=oauth
-TAILSCALE_MCP_PUBLIC_URL=https://ts.example.com
-TAILSCALE_MCP_GOOGLE_CLIENT_ID=...
-TAILSCALE_MCP_GOOGLE_CLIENT_SECRET=...
-TAILSCALE_MCP_AUTH_ADMIN_EMAIL=admin@example.com
-```
+1. Give rtailscale an `https://` address through a reverse proxy, such as
+   `https://ts.example.com`.
+2. Create an OAuth client at Google, of the type "Web application". Register exactly the
+   return address that rtailscale uses: your address followed by `/auth/google/callback`.
+3. Set these as environment variables or in `~/.tailscale-mcp/.env`:
 
-Equivalent `config.toml` values under `[mcp.auth]` are also accepted. Runtime
-environment variables override `config.toml`.
+   ```bash
+   TAILSCALE_MCP_AUTH_MODE=oauth
+   TAILSCALE_MCP_PUBLIC_URL=https://ts.example.com
+   TAILSCALE_MCP_GOOGLE_CLIENT_ID=...
+   TAILSCALE_MCP_GOOGLE_CLIENT_SECRET=...
+   TAILSCALE_MCP_AUTH_ADMIN_EMAIL=admin@example.com
+   TAILSCALE_MCP_TOKEN_ENCRYPTION_KEY=...
+   ```
 
-## Google console
+   Make the last one with `openssl rand -hex 32`. Store it with your secrets and don't
+   change it later.
+4. Choose where sign-ins are kept. The defaults are right for Docker. Anywhere else, set
+   paths you can write to:
 
-Create an OAuth client in Google Cloud Console and configure redirect URIs for
-the clients you expect to use. The exact redirect URL depends on the MCP client;
-for Claude web/API connector flows, include the callback URI required by
-Anthropic's MCP connector docs.
+   ```bash
+   TAILSCALE_MCP_AUTH_SQLITE_PATH=/home/you/.tailscale-mcp/auth.db
+   TAILSCALE_MCP_AUTH_KEY_PATH=/home/you/.tailscale-mcp/auth-jwt.pem
+   ```
 
-## Discovery routes
+   Keep both files when you update, or everyone has to sign in again.
+5. Start `rtailscale serve` and connect a test app before you rely on it.
 
-OAuth mode exposes:
+All but the encryption key can also go in `config.toml`, under `[mcp.auth]`.
+[Settings](CONFIG.md#sign-in-with-google) lists every value and its default.
+
+## Who gets in
+
+- The Google account in `TAILSCALE_MCP_AUTH_ADMIN_EMAIL` may sign in.
+- `TAILSCALE_MCP_TOKEN` stops working when sign-in is on. To allow both, set
+  `disable_static_token_with_oauth = false` under `[mcp.auth]` in `config.toml`.
+- Looking needs the permission `tailscale:read`. The tools that change your network need
+  `tailscale:admin`, and they only work if you also turned changes on.
+- `TAILSCALE_MCP_HOST=127.0.0.1` and `TAILSCALE_MCP_NO_AUTH=true` turn sign-in off.
+
+## Addresses
+
+Apps find the sign-in pages by themselves. rtailscale describes them at the standard
+addresses, and also under `/mcp`:
 
 ```text
 /mcp/.well-known/oauth-authorization-server
@@ -40,24 +63,7 @@ OAuth mode exposes:
 /mcp/.well-known/oauth-protected-resource
 ```
 
-The main tool endpoint remains:
+The address your app connects to is your public address followed by `/mcp`.
 
-```text
-/mcp
-```
-
-## Storage
-
-OAuth state is stored in SQLite and JWT keys on disk:
-
-```bash
-TAILSCALE_MCP_AUTH_SQLITE_PATH=/data/auth.db
-TAILSCALE_MCP_AUTH_KEY_PATH=/data/auth-jwt.pem
-```
-
-Keep both paths on persistent storage for deployed servers.
-
-## Static tokens in OAuth mode
-
-`disable_static_token_with_oauth` defaults to true. Keep it enabled unless a
-trusted gateway or migration path needs bearer fallback.
+The sign-in itself comes from the `labby-auth` library, at a fixed version. It has more
+settings. They all start with `TAILSCALE_MCP_` too.

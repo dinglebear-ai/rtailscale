@@ -11,7 +11,7 @@ license = "AGPL-3.0-only"
 readme = "README.md"
 homepage = "https://rtailscale.dinglebear.ai"
 repository = "https://github.com/dinglebear-ai/rtailscale"
-description = "Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI."
+description = "Lets your AI app look after your Tailscale network: devices, routes, DNS, keys, users and rules."
 
 [workspace.dependencies]
 anyhow = "1"
