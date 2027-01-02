@@ -1,6 +1,6 @@
 # tailscale-rmcp
 
-Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.
+Manage a Tailscale tailnet's devices, DNS, routes, users, keys and policy via MCP and CLI.
 
 The server advertises 81 named MCP tools. Each tool has its own input
 schema, including required fields, typed request bodies and confirmation
@@ -20,6 +20,11 @@ and Google OAuth through `lab-auth`.
 permissions, operating multiple unrelated tailnets from one trust boundary,
 storing API keys for callers, arbitrary WireGuard control, or passing Tailscale
 API keys through MCP tool arguments.
+
+MCP initialization advertises the server title, description and operating instructions.
+Use the named operations and inspect their schemas; scoped HTTP permissions and
+confirmation requirements are unchanged. The initialize response does not confer
+additional permissions.
 
 ## Contents
 
@@ -258,6 +263,13 @@ mutations. Review existing deployments before upgrading. Every named write
 also requires `confirm: true` and, in scoped HTTP mode, `tailscale:admin`.
 Check the upstream permissions of the configured API key separately.
 Read operations and policy previews use `tailscale:read`.
+
+Named MCP tools advertise separate output schemas for successful data and
+structured errors. Success fields are projected from the reviewed Tailscale
+REST v2 OpenAPI revision; upstream fields can be omitted or filtered. Empty
+successful replies return the HTTP status object. Policy reads additionally
+return the upstream ETag. The existing `ok`, `data`, `error` result envelope,
+including full results, is unchanged.
 
 ### Legacy calls
 

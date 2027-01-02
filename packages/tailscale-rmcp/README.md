@@ -1,6 +1,6 @@
 # tailscale-rmcp
 
-Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.
+Manage a Tailscale tailnet's devices, DNS, routes, users, keys and policy via MCP and CLI.
 
 The server advertises 81 named MCP tools. Each tool has its own input
 schema, including required fields, typed request bodies and confirmation

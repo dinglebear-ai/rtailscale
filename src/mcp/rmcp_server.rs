@@ -207,7 +207,15 @@ impl ServerHandler for TailscaleRmcpServer {
             .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
         )
         .with_instructions(
-            "Use named tailscale_* tools. Mutations require tailscale:admin in scoped mode, server-side TAILSCALE_ALLOW_DESTRUCTIVE and confirm=true.",
+            concat!(
+                "Use named tailscale_* tools; start with tailscale_list_tailnet_devices. ",
+                "Read tools/list or tailscale://schema/mcp-tool for operation-specific inputs. ",
+                "Use the configured tailnet and exact resource IDs; check the target before requesting writes. ",
+                "Scoped HTTP uses tailscale:read for reads and policy previews, and tailscale:admin for mutations. ",
+                "Every named mutation requires server-side TAILSCALE_ALLOW_DESTRUCTIVE and confirm=true after explicit user authorization; upstream API-key permissions also apply. ",
+                "For policy updates use JSON, preview changes and supply the current ETag as ifMatch. ",
+                "Supports stdio and Streamable HTTP. The catalog is finite: use only supported operations; do not put API credentials in tool arguments.",
+            ),
         )
     }
 }
@@ -247,7 +255,7 @@ fn schema_resource() -> Resource {
         .and_then(|bytes| u64::try_from(bytes.len()).ok());
     let mut resource = Resource::new(SCHEMA_RESOURCE_URI, "tailscale tool schema")
         .with_title("Tailscale Tool Schema")
-        .with_description("JSON schema for the tailscale MCP tool and its action-based parameters")
+        .with_description("JSON schemas for named Tailscale MCP operations")
         .with_mime_type("application/json")
         .with_icons(metadata::icons())
         .with_meta(resource_meta());

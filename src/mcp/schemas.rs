@@ -1,4 +1,10 @@
 use serde_json::{Value, json};
+use std::sync::LazyLock;
+
+static OUTPUT_SCHEMAS: LazyLock<Value> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../output_catalog.json"))
+        .expect("reviewed Tailscale output catalog")
+});
 
 use super::metadata;
 
@@ -12,56 +18,30 @@ pub(super) fn tool_definitions() -> Vec<Value> {
         "inputSchema": op.schema,
         "outputSchema": {
             "type": "object",
+            "required": ["ok", "data", "error"],
+            "additionalProperties": false,
             "properties": {
-                "ok": {
-                    "type": "boolean",
-                    "description": "True when the action completed successfully."
-                },
-                "data": {
-                    "description": "Action result payload. Null when ok is false."
-                },
-                "error": {
-                    "description": "Structured error details. Null when ok is true.",
-                    "anyOf": [
-                        { "type": "null" },
-                        {
-                            "type": "object",
-                            "properties": {
-                                "code": {
-                                    "type": "string",
-                                    "description": "Stable machine-readable error code."
-                                },
-                                "message": {
-                                    "type": "string",
-                                    "description": "Human-readable error message."
-                                },
-                                "status": {
-                                    "type": "integer",
-                                    "description": "HTTP-style status code."
-                                },
-                                "action": {
-                                    "type": "string",
-                                    "description": "Requested Tailscale action."
-                                },
-                                "upstream": {
-                                    "type": "string",
-                                    "description": "Upstream service that produced the error."
-                                },
-                                "hint": {
-                                    "type": "string",
-                                    "description": "Optional recovery hint."
-                                },
-                                "body": {
-                                    "type": "string",
-                                    "description": "Optional upstream response body for diagnostics."
-                                }
-                            },
-                            "required": ["code", "message", "status", "action", "upstream"]
-                        }
-                    ]
-                }
+                "ok": {"type":"boolean"},
+                "data": {"description":"Operation-specific result."},
+                "error": {"description":"Structured failure details."}
             },
-            "required": ["ok", "data", "error"]
+            "oneOf": [
+                {"properties": {"ok":{"const":true},"data":OUTPUT_SCHEMAS.get(&op.name).expect("every named operation has a reviewed response schema"),"error":{"type":"null"}}},
+                {"properties": {
+                    "ok":{"const":false},"data":{"type":"null"},
+                    "error":{
+                        "type":"object",
+                        "required":["code","message","status","action","upstream"],
+                        "additionalProperties":false,
+                        "properties":{
+                            "code":{"type":"string"},"message":{"type":"string"},
+                            "status":{"type":"integer"},"action":{"const":op.name},
+                            "upstream":{"const":"tailscale"},
+                            "hint":{"type":"string"},"body":{"type":"string"}
+                        }
+                    }
+                }}
+            ]
         },
         "execution": {
             "taskSupport": "forbidden"

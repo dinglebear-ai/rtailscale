@@ -16,7 +16,8 @@
           "enum": [
             "all",
             "default"
-          ]
+          ],
+          "description": "Select default or complete device inventory fields."
         },
         "filters": {
           "type": "object",
@@ -120,11 +121,13 @@
                             {
                               "type": "boolean"
                             }
-                          ]
+                          ],
+                          "description": "Value for the selected field."
                         },
                         "expiry": {
                           "type": "string",
-                          "format": "date-time"
+                          "format": "date-time",
+                          "description": "Expiration value for the resource."
                         }
                       },
                       "additionalProperties": false
@@ -134,18 +137,21 @@
                     }
                   ]
                 }
-              }
+              },
+              "description": "Nodes associated with the request."
             },
             "comment": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 200,
+              "description": "Optional human-readable comment."
             }
           },
           "additionalProperties": false,
           "required": [
             "nodes"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Batch update custom device posture attributes."
         },
         "confirm": {
           "type": "boolean",
@@ -174,14 +180,16 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "fields": {
           "type": "string",
           "enum": [
             "all",
             "default"
-          ]
+          ],
+          "description": "Select default or complete device inventory fields."
         }
       },
       "required": [
@@ -202,7 +210,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "confirm": {
           "type": "boolean",
@@ -229,7 +238,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "confirm": {
           "type": "boolean",
@@ -256,7 +266,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         }
       },
       "required": [
@@ -277,7 +288,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
@@ -286,14 +298,16 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Routes associated with the device."
             }
           },
           "additionalProperties": false,
           "required": [
             "routes"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set device routes."
         },
         "confirm": {
           "type": "boolean",
@@ -321,7 +335,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
@@ -330,11 +345,13 @@
           ],
           "properties": {
             "authorized": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether the device is authorized."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Authorize device."
         },
         "confirm": {
           "type": "boolean",
@@ -362,7 +379,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
@@ -371,11 +389,13 @@
           ],
           "properties": {
             "name": {
-              "type": "string"
+              "type": "string",
+              "description": "Name of the resource."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set device name."
         },
         "confirm": {
           "type": "boolean",
@@ -403,7 +423,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
@@ -412,14 +433,16 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Tags associated with the resource."
             }
           },
           "additionalProperties": false,
           "required": [
             "tags"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set device tags."
         },
         "confirm": {
           "type": "boolean",
@@ -447,7 +470,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
@@ -456,11 +480,13 @@
           ],
           "properties": {
             "keyExpiryDisabled": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether device key expiration is disabled."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update device key."
         },
         "confirm": {
           "type": "boolean",
@@ -488,7 +514,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
@@ -497,11 +524,13 @@
           ],
           "properties": {
             "ipv4": {
-              "type": "string"
+              "type": "string",
+              "description": "IPv4 address associated with the device."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set device IPv4 address."
         },
         "confirm": {
           "type": "boolean",
@@ -529,7 +558,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         }
       },
       "required": [
@@ -550,12 +580,14 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "attributeKey": {
           "type": "string",
           "maxLength": 128,
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the custom posture attribute."
         },
         "body": {
           "type": "object",
@@ -571,22 +603,26 @@
                 {
                   "type": "boolean"
                 }
-              ]
+              ],
+              "description": "Value for the selected field."
             },
             "expiry": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Expiration value for the resource."
             },
             "comment": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 200,
+              "description": "Optional human-readable comment."
             }
           },
           "additionalProperties": false,
           "required": [
             "value"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set custom device posture attributes."
         },
         "confirm": {
           "type": "boolean",
@@ -615,12 +651,14 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "attributeKey": {
           "type": "string",
           "maxLength": 128,
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the custom posture attribute."
         },
         "confirm": {
           "type": "boolean",
@@ -648,7 +686,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         }
       },
       "required": [
@@ -669,7 +708,8 @@
       "properties": {
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "array",
@@ -677,14 +717,17 @@
             "type": "object",
             "properties": {
               "multiUse": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the resource permits repeated use."
               },
               "allowExitNode": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether exit-node use is allowed."
               },
               "email": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "Email address associated with the user or invitation."
               }
             },
             "additionalProperties": false,
@@ -692,7 +735,8 @@
               "email"
             ]
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "JSON request body for: Create device invites."
         },
         "confirm": {
           "type": "boolean",
@@ -746,11 +790,13 @@
                   "network-admin",
                   "billing-admin",
                   "auditor"
-                ]
+                ],
+                "description": "Tailnet membership role."
               },
               "email": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "Email address associated with the user or invitation."
               }
             },
             "additionalProperties": false,
@@ -758,7 +804,8 @@
               "email"
             ]
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "JSON request body for: Create user invites."
         },
         "confirm": {
           "type": "boolean",
@@ -785,7 +832,8 @@
       "properties": {
         "userInviteId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the user invitation."
         }
       },
       "required": [
@@ -806,7 +854,8 @@
       "properties": {
         "userInviteId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the user invitation."
         },
         "confirm": {
           "type": "boolean",
@@ -833,7 +882,8 @@
       "properties": {
         "userInviteId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the user invitation."
         },
         "confirm": {
           "type": "boolean",
@@ -860,7 +910,8 @@
       "properties": {
         "deviceInviteId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device invitation."
         }
       },
       "required": [
@@ -881,7 +932,8 @@
       "properties": {
         "deviceInviteId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device invitation."
         },
         "confirm": {
           "type": "boolean",
@@ -908,7 +960,8 @@
       "properties": {
         "deviceInviteId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device invitation."
         },
         "confirm": {
           "type": "boolean",
@@ -940,22 +993,26 @@
       "type": "object",
       "properties": {
         "start": {
-          "type": "string"
+          "type": "string",
+          "description": "Start of the requested time interval."
         },
         "end": {
-          "type": "string"
+          "type": "string",
+          "description": "End of the requested time interval."
         },
         "actor": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "Filter events by the actor."
         },
         "target": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "Filter events by target."
         },
         "event": {
           "type": "array",
@@ -1103,7 +1160,8 @@
               "PAM_SETTINGS.UPDATE.NOTIFICATION",
               "PAM_SETTINGS.UPDATE.SETUP_WIZARD"
             ]
-          }
+          },
+          "description": "Filter by event type."
         }
       },
       "required": [
@@ -1127,10 +1185,12 @@
       "type": "object",
       "properties": {
         "start": {
-          "type": "string"
+          "type": "string",
+          "description": "Start of the requested time interval."
         },
         "end": {
-          "type": "string"
+          "type": "string",
+          "description": "End of the requested time interval."
         }
       },
       "required": [
@@ -1156,7 +1216,8 @@
             "configuration",
             "network"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "description": "Category of the selected log."
         }
       },
       "required": [
@@ -1181,7 +1242,8 @@
             "configuration",
             "network"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "description": "Category of the selected log."
         }
       },
       "required": [
@@ -1206,7 +1268,8 @@
             "configuration",
             "network"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "description": "Category of the selected log."
         },
         "confirm": {
           "type": "boolean",
@@ -1252,14 +1315,16 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "DNS configuration."
             }
           },
           "additionalProperties": false,
           "required": [
             "dns"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set DNS nameservers."
         },
         "confirm": {
           "type": "boolean",
@@ -1305,11 +1370,13 @@
           ],
           "properties": {
             "magicDNS": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether MagicDNS is enabled."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set DNS preferences."
         },
         "confirm": {
           "type": "boolean",
@@ -1358,11 +1425,13 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "DNS search domains."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set DNS search paths."
         },
         "confirm": {
           "type": "boolean",
@@ -1411,7 +1480,8 @@
             "items": {
               "type": "string"
             }
-          }
+          },
+          "description": "JSON request body for: Update split DNS."
         },
         "confirm": {
           "type": "boolean",
@@ -1446,7 +1516,8 @@
             "items": {
               "type": "string"
             }
-          }
+          },
+          "description": "JSON request body for: Set split DNS."
         },
         "confirm": {
           "type": "boolean",
@@ -1494,14 +1565,17 @@
                 "type": "object",
                 "properties": {
                   "address": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "DNS address for this entry."
                   },
                   "useWithExitNode": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Whether this DNS entry applies when an exit node is used."
                   }
                 },
                 "additionalProperties": false
-              }
+              },
+              "description": "DNS nameserver addresses."
             },
             "splitDNS": {
               "type": "object",
@@ -1514,37 +1588,45 @@
                   "type": "object",
                   "properties": {
                     "address": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "DNS address for this entry."
                     },
                     "useWithExitNode": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Whether this DNS entry applies when an exit node is used."
                     }
                   },
                   "additionalProperties": false
                 }
-              }
+              },
+              "description": "Domain-specific DNS configuration."
             },
             "searchPaths": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "DNS search domains."
             },
             "preferences": {
               "type": "object",
               "properties": {
                 "overrideLocalDNS": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether to override local DNS."
                 },
                 "magicDNS": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether MagicDNS is enabled."
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "DNS preferences."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set DNS configuration."
         },
         "confirm": {
           "type": "boolean",
@@ -1572,7 +1654,8 @@
       "type": "object",
       "properties": {
         "all": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether to include all keys rather than the default subset."
         }
       },
       "required": [
@@ -1593,7 +1676,8 @@
       "properties": {
         "keyId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the existing key."
         }
       },
       "required": [
@@ -1614,7 +1698,8 @@
       "properties": {
         "keyId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the existing key."
         },
         "confirm": {
           "type": "boolean",
@@ -1641,7 +1726,8 @@
       "properties": {
         "keyId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the existing key."
         },
         "body": {
           "type": "object",
@@ -1651,42 +1737,51 @@
               "enum": [
                 "client",
                 "federated"
-              ]
+              ],
+              "description": "Type of the selected key."
             },
             "description": {
-              "type": "string"
+              "type": "string",
+              "description": "Human-readable description."
             },
             "scopes": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Configured permission scopes for the resource."
             },
             "tags": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Tags associated with the resource."
             },
             "issuer": {
               "type": "string",
-              "format": "uri"
+              "format": "uri",
+              "description": "Issuer identifier."
             },
             "subject": {
-              "type": "string"
+              "type": "string",
+              "description": "Subject identifier."
             },
             "audience": {
-              "type": "string"
+              "type": "string",
+              "description": "Intended audience identifier."
             },
             "customClaimRules": {
               "type": "object",
               "additionalProperties": {
                 "type": "string"
-              }
+              },
+              "description": "Custom claim validation rules."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Set key."
         },
         "confirm": {
           "type": "boolean",
@@ -1715,7 +1810,8 @@
       "type": "object",
       "properties": {
         "details": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether to include policy-file details."
         }
       },
       "required": [],
@@ -1738,7 +1834,8 @@
           "pattern": "^(\"[-a-zA-Z0-9]+\"|ts-default)$"
         },
         "body": {
-          "type": "object"
+          "type": "object",
+          "description": "JSON request body for: Set policy file."
         },
         "confirm": {
           "type": "boolean",
@@ -1772,13 +1869,16 @@
           "enum": [
             "user",
             "ipport"
-          ]
+          ],
+          "description": "Select one of the supported operation types."
         },
         "previewFor": {
-          "type": "string"
+          "type": "string",
+          "description": "Identity or address/port selector for the requested preview type."
         },
         "body": {
-          "type": "object"
+          "type": "object",
+          "description": "JSON request body for: Preview rule matches."
         }
       },
       "required": [
@@ -1810,7 +1910,8 @@
                 ],
                 "properties": {
                   "src": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Policy source selectors."
                   },
                   "srcPostureAttrs": {
                     "type": "object",
@@ -1826,22 +1927,26 @@
                           "type": "boolean"
                         }
                       ]
-                    }
+                    },
+                    "description": "Required source posture attributes."
                   },
                   "proto": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Policy protocol selector."
                   },
                   "accept": {
                     "type": "array",
                     "items": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Expected accepted destinations."
                   },
                   "deny": {
                     "type": "array",
                     "items": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Expected denied destinations."
                   }
                 },
                 "additionalProperties": false
@@ -1851,7 +1956,8 @@
               "type": "object",
               "description": "Candidate policy file"
             }
-          ]
+          ],
+          "description": "JSON request body for: Validate and test policy file."
         }
       },
       "required": [
@@ -1886,7 +1992,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected posture integration."
         }
       },
       "required": [
@@ -1907,7 +2014,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected posture integration."
         },
         "confirm": {
           "type": "boolean",
@@ -1941,7 +2049,8 @@
             "member",
             "shared",
             "all"
-          ]
+          ],
+          "description": "Select one of the supported operation types."
         },
         "role": {
           "type": "string",
@@ -1954,7 +2063,8 @@
             "billing-admin",
             "auditor",
             "all"
-          ]
+          ],
+          "description": "Tailnet membership role."
         }
       },
       "required": [],
@@ -1973,7 +2083,8 @@
       "properties": {
         "userId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the tailnet user."
         }
       },
       "required": [
@@ -1994,7 +2105,8 @@
       "properties": {
         "userId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the tailnet user."
         },
         "body": {
           "type": "object",
@@ -2009,14 +2121,16 @@
                 "network-admin",
                 "billing-admin",
                 "auditor"
-              ]
+              ],
+              "description": "Tailnet membership role."
             }
           },
           "additionalProperties": false,
           "required": [
             "role"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update user role."
         },
         "confirm": {
           "type": "boolean",
@@ -2044,7 +2158,8 @@
       "properties": {
         "userId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the tailnet user."
         },
         "confirm": {
           "type": "boolean",
@@ -2071,7 +2186,8 @@
       "properties": {
         "userId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the tailnet user."
         },
         "confirm": {
           "type": "boolean",
@@ -2098,7 +2214,8 @@
       "properties": {
         "userId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the tailnet user."
         },
         "confirm": {
           "type": "boolean",
@@ -2125,7 +2242,8 @@
       "properties": {
         "userId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the tailnet user."
         },
         "confirm": {
           "type": "boolean",
@@ -2171,7 +2289,8 @@
             "support",
             "security"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "description": "Type of tailnet contact."
         },
         "body": {
           "type": "object",
@@ -2180,11 +2299,13 @@
           ],
           "properties": {
             "email": {
-              "type": "string"
+              "type": "string",
+              "description": "Email address associated with the user or invitation."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update contact."
         },
         "confirm": {
           "type": "boolean",
@@ -2217,7 +2338,8 @@
             "support",
             "security"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "description": "Type of tailnet contact."
         },
         "confirm": {
           "type": "boolean",
@@ -2258,7 +2380,8 @@
       "properties": {
         "endpointId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected endpoint."
         }
       },
       "required": [
@@ -2279,7 +2402,8 @@
       "properties": {
         "endpointId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected endpoint."
         },
         "body": {
           "type": "object",
@@ -2308,14 +2432,16 @@
                   "subnetIPForwardingNotEnabled",
                   "exitNodeIPForwardingNotEnabled"
                 ]
-              }
+              },
+              "description": "Configured subscriptions."
             }
           },
           "additionalProperties": false,
           "required": [
             "subscriptions"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update webhook."
         },
         "confirm": {
           "type": "boolean",
@@ -2343,7 +2469,8 @@
       "properties": {
         "endpointId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected endpoint."
         },
         "confirm": {
           "type": "boolean",
@@ -2370,7 +2497,8 @@
       "properties": {
         "endpointId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected endpoint."
         },
         "confirm": {
           "type": "boolean",
@@ -2416,39 +2544,46 @@
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether policy is externally managed."
             },
             "aclsExternalLink": {
               "type": "string",
-              "format": "uri"
+              "format": "uri",
+              "description": "Link to externally managed policy."
             },
             "adminConsoleSessionTimeoutMinutes": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 43200
+              "maximum": 43200,
+              "description": "Admin console session timeout in minutes."
             },
             "devicesApprovalOn": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether devices require approval."
             },
             "devicesAutoUpdatesOn": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether automatic device updates are enabled."
             },
             "devicesKeyDurationDays": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 180
+              "maximum": 180,
+              "description": "Device key validity period in days."
             },
             "usersApprovalOn": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether users require approval."
             },
             "usersRoleAllowedToJoinExternalTailnets": {
               "type": "string",
@@ -2456,13 +2591,15 @@
                 "none",
                 "admin",
                 "member"
-              ]
+              ],
+              "description": "Role allowed to join external tailnets."
             },
             "networkFlowLoggingOn": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether network flow logging is enabled."
             },
             "routeSelection": {
               "type": [
@@ -2473,23 +2610,27 @@
                 "regional-routing",
                 "regional-routing-failover",
                 "magicroute"
-              ]
+              ],
+              "description": "Route-selection setting."
             },
             "postureIdentityCollectionOn": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether posture identity collection is enabled."
             },
             "httpsEnabled": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Whether HTTPS is enabled."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update tailnet settings."
         },
         "confirm": {
           "type": "boolean",
@@ -2530,7 +2671,8 @@
       "properties": {
         "serviceName": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the selected Tailscale service."
         }
       },
       "required": [
@@ -2551,7 +2693,8 @@
       "properties": {
         "serviceName": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the selected Tailscale service."
         },
         "body": {
           "type": "object",
@@ -2560,33 +2703,40 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Addresses for the resource."
             },
             "name": {
-              "type": "string"
+              "type": "string",
+              "description": "Name of the resource."
             },
             "displayName": {
               "type": "string",
-              "maxLength": 64
+              "maxLength": 64,
+              "description": "Display name of the resource."
             },
             "comment": {
-              "type": "string"
+              "type": "string",
+              "description": "Optional human-readable comment."
             },
             "ports": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Ports associated with the service."
             },
             "tags": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Tags associated with the resource."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update a Service."
         },
         "confirm": {
           "type": "boolean",
@@ -2614,7 +2764,8 @@
       "properties": {
         "serviceName": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the selected Tailscale service."
         },
         "confirm": {
           "type": "boolean",
@@ -2641,7 +2792,8 @@
       "properties": {
         "serviceName": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the selected Tailscale service."
         }
       },
       "required": [
@@ -2662,11 +2814,13 @@
       "properties": {
         "serviceName": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the selected Tailscale service."
         },
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         }
       },
       "required": [
@@ -2688,24 +2842,28 @@
       "properties": {
         "serviceName": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Name of the selected Tailscale service."
         },
         "deviceId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the device returned by the Tailscale inventory."
         },
         "body": {
           "type": "object",
           "properties": {
             "approved": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether the resource is approved."
             }
           },
           "additionalProperties": false,
           "required": [
             "approved"
           ],
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update approval status of Service on a device."
         },
         "confirm": {
           "type": "boolean",
@@ -2748,7 +2906,8 @@
       "properties": {
         "appId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected application."
         }
       },
       "required": [
@@ -2769,7 +2928,8 @@
       "properties": {
         "appId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected application."
         },
         "body": {
           "type": "object",
@@ -2783,33 +2943,39 @@
               "type": "string",
               "minLength": 3,
               "maxLength": 50,
-              "pattern": "^[a-zA-Z0-9._-]+$"
+              "pattern": "^[a-zA-Z0-9._-]+$",
+              "description": "Name of the resource."
             },
             "description": {
               "type": "string",
-              "maxLength": 300
+              "maxLength": 300,
+              "description": "Human-readable description."
             },
             "redirectURIs": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "OAuth redirect URI list."
             },
             "scopes": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Configured permission scopes for the resource."
             },
             "allowedNodeAttributes": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Permitted node attributes."
             }
           },
           "additionalProperties": false,
-          "minProperties": 1
+          "minProperties": 1,
+          "description": "JSON request body for: Update OAuth app."
         },
         "confirm": {
           "type": "boolean",
@@ -2837,7 +3003,8 @@
       "properties": {
         "appId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the selected application."
         },
         "confirm": {
           "type": "boolean",
@@ -2867,15 +3034,18 @@
       "properties": {
         "organization": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Identifier of the organization to list."
         },
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Maximum number of results to return."
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Pagination cursor returned by the previous response."
         }
       },
       "required": [
