@@ -29,7 +29,9 @@
       "Show the ACL policy for my tailnet.",
       "What is the current DNS configuration for my Tailscale network?"
     ],
-    "brandColor": "#0F172A"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   },
   "author": {
     "name": "dinglebear.ai",

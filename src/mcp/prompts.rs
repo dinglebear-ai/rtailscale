@@ -14,7 +14,7 @@ pub(super) fn list_prompts() -> ListPromptsResult {
                 None,
             )
             .with_title("Network Status")
-            .with_icons(metadata::icons())
+            .with_icons(super::icons::server_icons())
             .with_meta(metadata::meta(
                 "prompt",
                 json!({

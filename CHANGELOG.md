@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a logo, a README banner and an icon for every kind of tool. MCP apps now show them for the server and its tools.
+
 ## [0.2.0](https://github.com/dinglebear-ai/rtailscale/compare/v0.1.4...v0.2.0) (2027-01-01)
 
 ### Added

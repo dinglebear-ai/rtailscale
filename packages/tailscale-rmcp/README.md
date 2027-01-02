@@ -1,3 +1,5 @@
+![Rtailscale](https://raw.githubusercontent.com/dinglebear-ai/rtailscale/main/assets/brand/banner.png)
+
 # tailscale-rmcp
 
 Tailscale device, route, DNS, key, user, and ACL management over MCP and CLI.
