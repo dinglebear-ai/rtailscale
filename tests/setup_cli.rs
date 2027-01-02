@@ -135,3 +135,31 @@ fn plugin_ships_no_hooks() {
         "plugin manifest must not declare hooks"
     );
 }
+
+#[test]
+fn doctor_does_not_complain_about_optional_things() {
+    let home = tempfile::tempdir().unwrap();
+    let bin_dir = tempfile::tempdir().unwrap();
+    make_fake_binary(bin_dir.path());
+
+    let output = Command::new(tailscale_bin())
+        .args(["doctor", "--json"])
+        .current_dir(home.path())
+        .env_clear()
+        .env("HOME", home.path())
+        .env("PATH", bin_dir.path())
+        .output()
+        .unwrap();
+    let checks: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let checks = checks.as_array().unwrap();
+    for name in ["Config file", "Binary in PATH"] {
+        let check = checks.iter().find(|check| check["name"] == name).unwrap();
+        assert_eq!(check["ok"], true, "{check}");
+    }
+    assert!(
+        checks
+            .iter()
+            .all(|check| check["name"] != "Binary name conflict"),
+        "Tailscale's own program is not a problem"
+    );
+}

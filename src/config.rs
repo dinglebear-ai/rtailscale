@@ -63,8 +63,11 @@ pub struct AuthConfig {
     pub google_client_id: Option<String>,
     pub google_client_secret: Option<String>,
     pub admin_email: String,
+    /// Not used: the sign-in library decides who may sign in.
     pub allowed_emails: Vec<String>,
+    /// Where sign-ins are stored. Empty means `auth.db` in the data folder.
     pub sqlite_path: String,
+    /// The key that signs them. Empty means `auth-jwt.pem` in the data folder.
     pub key_path: String,
     pub access_token_ttl_secs: u64,
     pub refresh_token_ttl_secs: u64,
@@ -95,14 +98,6 @@ fn default_mcp_port() -> u16 {
 
 fn default_server_name() -> String {
     "tailscale-rmcp".into()
-}
-
-fn default_auth_sqlite_path() -> String {
-    "/data/auth.db".into()
-}
-
-fn default_auth_key_path() -> String {
-    "/data/auth-jwt.pem".into()
 }
 
 fn default_access_token_ttl_secs() -> u64 {
@@ -149,8 +144,8 @@ impl Default for AuthConfig {
             google_client_secret: None,
             admin_email: String::new(),
             allowed_emails: Vec::new(),
-            sqlite_path: default_auth_sqlite_path(),
-            key_path: default_auth_key_path(),
+            sqlite_path: String::new(),
+            key_path: String::new(),
             access_token_ttl_secs: default_access_token_ttl_secs(),
             refresh_token_ttl_secs: default_refresh_token_ttl_secs(),
             auth_code_ttl_secs: default_auth_code_ttl_secs(),
